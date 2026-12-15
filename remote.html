@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Điều Khiển Karaoke</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
+    body { background: #0f172a; color: #f8fafc; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+
+    .header {
+      background: #1e293b;
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #334155;
+      flex-shrink: 0;
+    }
+    .role-badge {
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.82rem;
+      font-weight: bold;
+    }
+    .role-host { background: #f59e0b; color: #000; }
+    .role-guest { background: #334155; color: #cbd5e1; }
+
+    .now-box {
+      background: #020617;
+      padding: 8px 14px;
+      font-size: 0.85rem;
+      color: #2ed573;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      border-bottom: 1px solid #1e293b;
+      flex-shrink: 0;
+    }
+
+    .host-panel {
+      background: #1e293b;
+      padding: 8px 10px;
+      border-bottom: 1px solid #334155;
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .host-row {
+      display: flex;
+      gap: 6px;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .btn-ctrl {
+      flex: 1;
+      background: #334155;
+      color: #fff;
+      border: 1px solid #475569;
+      padding: 8px 4px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: bold;
+      cursor: pointer;
+      text-align: center;
+    }
+    .btn-ctrl:active { transform: scale(0.96); }
+    .btn-invite { background: #10b981; color: #000; border: none; font-weight: 800; }
+    .vol-text { font-weight: bold; color: #38bdf8; min-width: 44px; text-align: center; font-size: 0.9rem; }
+
+    .tabs {
+      display: flex;
+      background: #1e293b;
+      border-bottom: 1px solid #334155;
+      flex-shrink: 0;
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 11px;
+      background: none;
+      border: none;
+      color: #94a3b8;
+      font-weight: bold;
+      font-size: 0.95rem;
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+    }
+    .tab-btn.active { color: #38bdf8; border-bottom-color: #38bdf8; background: #0f172a; }
+
+    .search-tab-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+    }
+    .sticky-search-header {
+      background: #0f172a;
+      padding: 10px 12px;
+      border-bottom: 1px solid #1e293b;
+      flex-shrink: 0;
+      z-index: 10;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+    }
+    .search-bar { display: flex; gap: 6px; margin: 0; }
+    .scrollable-list {
+      flex: 1;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 10px 12px 24px;
+    }
+
+    .content { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 12px; }
+
+    .input-wrap { position: relative; flex: 1; display: flex; align-items: center; }
+    .search-input {
+      width: 100%;
+      padding: 10px 34px 10px 12px;
+      border-radius: 8px;
+      border: 1px solid #475569;
+      background: #1e293b;
+      color: #fff;
+      font-size: 0.95rem;
+    }
+    .clear-btn {
+      position: absolute;
+      right: 8px;
+      background: #475569;
+      color: #fff;
+      border: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      font-size: 0.75rem;
+      cursor: pointer;
+      display: none;
+    }
+    .icon-btn {
+      padding: 0 12px;
+      border-radius: 8px;
+      border: none;
+      background: #0284c7;
+      color: #fff;
+      font-weight: bold;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    .icon-btn.recording { background: #ef4444; animation: pulse 1s infinite; }
+    @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.5; } 100% { opacity: 1; } }
+
+    .song-item {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .song-clickable {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+    .song-clickable:active { opacity: 0.75; }
+    .song-thumb { width: 84px; height: 48px; border-radius: 6px; object-fit: cover; flex-shrink: 0; background: #000; }
+    .song-info { flex: 1; min-width: 0; }
+    .song-title {
+      font-size: 0.9rem;
+      font-weight: 600;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      margin-bottom: 3px;
+    }
+    .song-meta { font-size: 0.75rem; color: #94a3b8; }
+
+    .song-actions { display: flex; flex-direction: column; gap: 5px; flex-shrink: 0; }
+    .btn-add {
+      background: #2ed573;
+      color: #000;
+      border: none;
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-weight: bold;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .btn-add:active { transform: scale(0.96); }
+
+    .q-actions { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+    .btn-q {
+      background: #334155;
+      color: #fff;
+      border: 1px solid #475569;
+      padding: 6px 8px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .btn-q.prio {
+      background: #f59e0b;
+      color: #000;
+      border-color: #d97706;
+      font-weight: bold;
+      font-size: 0.8rem;
+      padding: 6px 9px;
+    }
+    .btn-q.del { background: #7f1d1d; border-color: #ef4444; }
+
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.88);
+      z-index: 999;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-card {
+      background: #fff;
+      color: #0f172a;
+      padding: 22px;
+      border-radius: 14px;
+      text-align: center;
+      width: 100%;
+      max-width: 320px;
+    }
+    .qr-holder { display: flex; justify-content: center; margin: 16px 0; }
+    .btn-close-modal {
+      width: 100%;
+      padding: 10px;
+      background: #ef4444;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-weight: bold;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+
+    /* Popup xem chi tiết bài hát */
+    .preview-card {
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid #475569;
+      border-radius: 16px;
+      overflow: hidden;
+      width: 100%;
+      max-width: 400px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.75);
+      animation: popIn 0.16s ease-out;
+    }
+    @keyframes popIn {
+      from { transform: scale(0.94); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    .preview-banner {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      background: #000;
+      display: block;
+    }
+    .preview-body {
+      padding: 16px;
+    }
+    .preview-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      line-height: 1.42;
+      color: #fff;
+      margin-bottom: 8px;
+      word-break: break-word;
+    }
+    .preview-meta {
+      font-size: 0.85rem;
+      color: #38bdf8;
+      margin-bottom: 16px;
+    }
+    .preview-btns {
+      display: flex;
+      gap: 10px;
+    }
+    .btn-preview-cancel {
+      flex: 1;
+      padding: 11px;
+      background: #334155;
+      color: #f8fafc;
+      border: 1px solid #475569;
+      border-radius: 10px;
+      font-weight: bold;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+    .btn-preview-add {
+      flex: 1.5;
+      padding: 11px;
+      background: #2ed573;
+      color: #000;
+      border: none;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+    .btn-preview-add:active, .btn-preview-cancel:active { transform: scale(0.97); }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #10b981;
+      color: #000;
+      padding: 10px 18px;
+      border-radius: 20px;
+      font-weight: bold;
+      font-size: 0.88rem;
+      display: none;
+      z-index: 1000;
+      white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div style="font-weight: bold; font-size: 1rem;">🎤 KARAOKE REMOTE</div>
+    <div id="roleBadge" class="role-badge role-guest">👤 Khách</div>
+  </div>
+
+  <div class="now-box" id="nowBox">🎵 Đang chờ bài hát...</div>
+
+  <div class="host-panel" id="hostPanel">
+    <div class="host-row">
+      <button class="btn-ctrl" onclick="sendControl('toggle_pause')">⏯ Dừng/Phát</button>
+      <button class="btn-ctrl" onclick="sendControl('replay')">🔁 Hát lại</button>
+      <button class="btn-ctrl" onclick="sendControl('skip')">⏭ Qua bài</button>
+      <button class="btn-ctrl btn-invite" onclick="openInviteModal()">📲 Mời</button>
+    </div>
+    <div class="host-row">
+      <button class="btn-ctrl" onclick="sendControl('vol_down')">🔉 Giảm âm</button>
+      <div class="vol-text" id="volDisplay">85%</div>
+      <button class="btn-ctrl" onclick="sendControl('vol_up')">🔊 Tăng âm</button>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" id="tabSearchBtn" onclick="switchTab('search')">🔍 Chọn Bài</button>
+    <button class="tab-btn" id="tabQueueBtn" onclick="switchTab('queue')">📋 Đã Chọn (<span id="qCount">0</span>)</button>
+  </div>
+
+  <div class="search-tab-wrap" id="searchTab">
+    <div class="sticky-search-header">
+      <div class="search-bar">
+        <div class="input-wrap">
+          <input type="text" id="searchInput" class="search-input" placeholder="Nhập tên bài hát, ca sĩ..." oninput="toggleClearBtn()" onkeydown="if(event.key==='Enter') doSearch()">
+          <button id="clearBtn" class="clear-btn" onclick="clearSearch()">✕</button>
+        </div>
+        <button id="voiceBtn" class="icon-btn" onclick="startVoiceSearch()">🎤</button>
+        <button class="icon-btn" onclick="doSearch()">Tìm</button>
+      </div>
+    </div>
+    <div class="scrollable-list" id="searchResults"></div>
+  </div>
+
+  <div class="content" id="queueTab" style="display: none;">
+    <div id="queueList"></div>
+  </div>
+
+  <div class="modal-overlay" id="inviteModal">
+    <div class="modal-card">
+      <h3 style="margin-bottom: 6px;">📲 MỜI KHÁCH CHỌN BÀI</h3>
+      <p style="font-size: 0.85rem; color: #475569;">Đưa mã QR này cho bạn bè quét để chọn bài hát</p>
+      <div class="qr-holder" id="guestQrContainer"></div>
+      <p style="font-size: 0.78rem; color: #64748b; margin-bottom: 12px;">Khách chọn tối đa 2 bài cùng lúc</p>
+      <button class="btn-close-modal" onclick="closeInviteModal()">Đóng</button>
+    </div>
+  </div>
+
+  <!-- Cửa sổ xem chi tiết tên đầy đủ & ảnh nền bài hát -->
+  <div class="modal-overlay" id="previewModal" onclick="if(event.target===this) closePreviewModal()">
+    <div class="preview-card">
+      <img id="previewBanner" class="preview-banner" src="" alt="Ảnh nền bài hát">
+      <div class="preview-body">
+        <div id="previewTitle" class="preview-title"></div>
+        <div id="previewMeta" class="preview-meta"></div>
+        <div class="preview-btns">
+          <button class="btn-preview-cancel" onclick="closePreviewModal()">Đóng</button>
+          <button class="btn-preview-add" onclick="confirmPreviewAdd()">+ Chọn bài này</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const urlParams = new URLSearchParams(window.location.search);
+    const roomId = urlParams.get('room');
+    const roleParam = urlParams.get('role') || 'guest';
+    const roomQuery = roomId ? `?room=${roomId}` : '';
+
+    let deviceId = localStorage.getItem('karaoke_device_id');
+    if (!deviceId) {
+      deviceId = 'dev_' + Math.random().toString(36).substring(2, 11);
+      localStorage.setItem('karaoke_device_id', deviceId);
+    }
+
+    let isHost = false;
+    let activeRecognition = null;
+    let previewSongIndex = -1;
+    window._searchCache = [];
+
+    function showToast(msg, isError = false) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.background = isError ? '#ef4444' : '#10b981';
+      t.style.color = isError ? '#fff' : '#000';
+      t.style.display = 'block';
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { t.style.display = 'none'; }, 2500);
+    }
+
+    async function initDevice() {
+      try {
+        const res = await fetch(`/api/register_device${roomQuery}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ device_id: deviceId, role: roleParam })
+        });
+        const data = await res.json();
+        isHost = data.is_host;
+        updateRoleUI(data.volume);
+      } catch (e) {
+        showToast("Lỗi kết nối máy chủ!", true);
+      }
+    }
+
+    function updateRoleUI(volume) {
+      const badge = document.getElementById('roleBadge');
+      const hostPanel = document.getElementById('hostPanel');
+      if (isHost) {
+        badge.textContent = "👑 Chủ phòng";
+        badge.className = "role-badge role-host";
+        hostPanel.style.display = 'flex';
+        if (volume !== undefined) {
+          document.getElementById('volDisplay').textContent = volume + '%';
+        }
+      } else {
+        badge.textContent = "👤 Khách";
+        badge.className = "role-badge role-guest";
+        hostPanel.style.display = 'none';
+      }
+    }
+
+    function switchTab(tab) {
+      document.getElementById('searchTab').style.display = tab === 'search' ? 'flex' : 'none';
+      document.getElementById('queueTab').style.display = tab === 'queue' ? 'block' : 'none';
+      document.getElementById('tabSearchBtn').classList.toggle('active', tab === 'search');
+      document.getElementById('tabQueueBtn').classList.toggle('active', tab === 'queue');
+    }
+
+    function toggleClearBtn() {
+      const val = document.getElementById('searchInput').value;
+      document.getElementById('clearBtn').style.display = val.length > 0 ? 'block' : 'none';
+    }
+
+    function clearSearch() {
+      const input = document.getElementById('searchInput');
+      input.value = '';
+      toggleClearBtn();
+      input.focus();
+    }
+
+    function startVoiceSearch() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        showToast("Trình duyệt không hỗ trợ giọng nói. Hãy mở bằng Chrome hoặc Safari!", true);
+        return;
+      }
+
+      if (activeRecognition) {
+        try { activeRecognition.stop(); } catch (e) {}
+        return;
+      }
+
+      const btn = document.getElementById('voiceBtn');
+      const input = document.getElementById('searchInput');
+
+      const recognition = new SpeechRecognition();
+      activeRecognition = recognition;
+      recognition.lang = 'vi-VN';
+      recognition.continuous = false;
+      recognition.interimResults = true;
+      recognition.maxAlternatives = 1;
+
+      let latestSpoken = '';
+      let hasTriggeredSearch = false;
+      let silenceTimer = null;
+
+      const finishAndSearch = () => {
+        clearTimeout(silenceTimer);
+        if (hasTriggeredSearch) return;
+        const query = (latestSpoken || input.value).trim();
+        if (query) {
+          hasTriggeredSearch = true;
+          input.value = query;
+          toggleClearBtn();
+          doSearch();
+        }
+        try { recognition.stop(); } catch (e) {}
+      };
+
+      const bumpSilenceTimer = () => {
+        clearTimeout(silenceTimer);
+        silenceTimer = setTimeout(finishAndSearch, 1100);
+      };
+
+      recognition.onstart = () => {
+        btn.classList.add('recording');
+        input.placeholder = "🎤 Đang nghe... Hãy đọc tên bài hát";
+        showToast("🎤 Mời bạn đọc tên bài hát...");
+      };
+
+      recognition.onresult = (event) => {
+        let finalPart = '';
+        let interimPart = '';
+        for (let i = 0; i < event.results.length; i++) {
+          const text = event.results[i][0].transcript;
+          if (event.results[i].isFinal) {
+            finalPart += text;
+          } else {
+            interimPart += text;
+          }
+        }
+        latestSpoken = (finalPart || interimPart).trim();
+        if (latestSpoken) {
+          input.value = latestSpoken;
+          toggleClearBtn();
+          if (finalPart.trim()) {
+            finishAndSearch();
+          } else {
+            bumpSilenceTimer();
+          }
+        }
+      };
+
+      recognition.onend = () => {
+        clearTimeout(silenceTimer);
+        btn.classList.remove('recording');
+        input.placeholder = "Nhập tên bài hát, ca sĩ...";
+        activeRecognition = null;
+        if (!hasTriggeredSearch && input.value.trim()) {
+          hasTriggeredSearch = true;
+          doSearch();
+        }
+      };
+
+      recognition.onerror = (event) => {
+        clearTimeout(silenceTimer);
+        btn.classList.remove('recording');
+        input.placeholder = "Nhập tên bài hát, ca sĩ...";
+        activeRecognition = null;
+
+        if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+          showToast("Hãy cấp quyền Micro trong cài đặt trình duyệt!", true);
+        } else if (event.error === 'no-speech') {
+          showToast("Không nghe thấy giọng nói, hãy bấm mic và thử lại!", true);
+        } else if (event.error !== 'aborted') {
+          showToast("Lỗi micro (" + event.error + "). Hãy thử gõ chữ!", true);
+        }
+      };
+
+      try {
+        recognition.start();
+      } catch (e) {
+        btn.classList.remove('recording');
+        activeRecognition = null;
+        showToast("Không bật được micro, hãy tải lại trang!", true);
+      }
+    }
+
+    async function doSearch() {
+      const q = document.getElementById('searchInput').value.trim();
+      const box = document.getElementById('searchResults');
+      box.scrollTop = 0;
+      box.innerHTML = '<p style="text-align:center; color:#94a3b8; padding:20px;">⏳ Đang tìm bài hát...</p>';
+      try {
+        const res = await fetch(`/api/search?q=${encodeURIComponent(q)}`);
+        const data = await res.json();
+        renderSearchResults(data.results || []);
+      } catch (e) {
+        box.innerHTML = '<p style="text-align:center; color:#ef4444; padding:20px;">Lỗi tìm kiếm bài hát!</p>';
+      }
+    }
+
+    function renderSearchResults(list) {
+      window._searchCache = list || [];
+      const box = document.getElementById('searchResults');
+      if (!window._searchCache.length) {
+        box.innerHTML = '<p style="text-align:center; color:#94a3b8; padding:20px;">Không tìm thấy bài hát nào.</p>';
+        return;
+      }
+      box.innerHTML = window._searchCache.map((song, idx) => `
+        <div class="song-item">
+          <div class="song-clickable" onclick="openPreviewModal(${idx})">
+            <img class="song-thumb" src="https://i.ytimg.com/vi/${song.id}/mqdefault.jpg" alt="">
+            <div class="song-info">
+              <div class="song-title">${escapeHtml(song.title)}</div>
+              <div class="song-meta">${escapeHtml(song.channel || '')} ${song.duration ? '• ' + song.duration : ''}</div>
+            </div>
+          </div>
+          <div class="song-actions">
+            <button class="btn-add" onclick="addSongByIndex(${idx}, false)">+ Chọn</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openPreviewModal(idx) {
+      const song = window._searchCache[idx];
+      if (!song) return;
+      previewSongIndex = idx;
+      const bannerEl = document.getElementById('previewBanner');
+      bannerEl.src = `https://i.ytimg.com/vi/${song.id}/hqdefault.jpg`;
+      bannerEl.onerror = () => {
+        bannerEl.onerror = null;
+        bannerEl.src = `https://i.ytimg.com/vi/${song.id}/mqdefault.jpg`;
+      };
+      document.getElementById('previewTitle').textContent = song.title || '';
+      const metaParts = [];
+      if (song.channel) metaParts.push('📺 ' + song.channel);
+      if (song.duration) metaParts.push('⏱ ' + song.duration);
+      document.getElementById('previewMeta').textContent = metaParts.join('   •   ');
+      document.getElementById('previewModal').style.display = 'flex';
+    }
+
+    function closePreviewModal() {
+      document.getElementById('previewModal').style.display = 'none';
+      previewSongIndex = -1;
+    }
+
+    function confirmPreviewAdd() {
+      if (previewSongIndex >= 0) {
+        addSongByIndex(previewSongIndex, false);
+        closePreviewModal();
+      }
+    }
+
+    function addSongByIndex(idx, priority) {
+      const song = window._searchCache[idx];
+      if (song) {
+        addSong(song, priority);
+      }
+    }
+
+    async function addSong(song, priority) {
+      try {
+        const res = await fetch(`/api/add${roomQuery}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ device_id: deviceId, song, priority })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          showToast(data.error || "Không thể thêm bài!", true);
+          return;
+        }
+        showToast("✅ Đã thêm vào danh sách chờ!");
+        fetchState();
+      } catch (e) {
+        showToast("Lỗi kết nối!", true);
+      }
+    }
+
+    async function sendControl(action) {
+      const res = await fetch(`/api/control${roomQuery}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ device_id: deviceId, action })
+      });
+      const data = await res.json();
+      if (res.ok && data.volume !== undefined) {
+        document.getElementById('volDisplay').textContent = data.volume + '%';
+      }
+    }
+
+    async function queueAction(action, index) {
+      const res = await fetch(`/api/queue_action${roomQuery}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ device_id: deviceId, action, index })
+      });
+      if (res.ok && action === 'top') {
+        showToast("⏫ Đã đưa bài lên đầu danh sách chờ!");
+      }
+      fetchState();
+    }
+
+    function renderQueue(queue) {
+      document.getElementById('qCount').textContent = queue.length;
+      const box = document.getElementById('queueList');
+      if (!queue.length) {
+        box.innerHTML = '<p style="text-align:center; color:#94a3b8; padding:20px;">Danh sách chờ đang trống.</p>';
+        return;
+      }
+      box.innerHTML = queue.map((item, idx) => `
+        <div class="song-item">
+          <div style="font-weight:bold; color:#38bdf8; width:22px; text-align:center;">#${idx + 1}</div>
+          <div class="song-info">
+            <div class="song-title">${escapeHtml(item.title)}</div>
+            <div class="song-meta">${item.is_host_song ? '👑 Chủ phòng chọn' : '👤 Khách chọn'}</div>
+          </div>
+          ${isHost ? `
+            <div class="q-actions">
+              ${idx > 0 ? `<button class="btn-q" onclick="queueAction('up', ${idx})" title="Đẩy lên 1 bậc">⬆</button>` : ''}
+              ${idx > 0 ? `<button class="btn-q prio" onclick="queueAction('top', ${idx})" title="Ưu tiên hát kế tiếp">⏫ Ưu tiên</button>` : ''}
+              <button class="btn-q del" onclick="queueAction('delete', ${idx})" title="Xóa bài">🗑</button>
+            </div>
+          ` : ''}
+        </div>
+      `).join('');
+    }
+
+    function openInviteModal() {
+      const modal = document.getElementById('inviteModal');
+      const container = document.getElementById('guestQrContainer');
+      container.innerHTML = '';
+      const guestUrl = roomId
+        ? `${window.location.origin}${window.location.pathname}?room=${roomId}&role=guest`
+        : `${window.location.origin}${window.location.pathname}?role=guest`;
+
+      new QRCode(container, { text: guestUrl, width: 210, height: 210 });
+      modal.style.display = 'flex';
+    }
+
+    function closeInviteModal() {
+      document.getElementById('inviteModal').style.display = 'none';
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    async function fetchState() {
+      try {
+        const res = await fetch(`/api/state${roomQuery}`);
+        const state = await res.json();
+        const nowEl = document.getElementById('nowBox');
+        if (state.current) {
+          nowEl.textContent = (state.is_paused ? "⏸ Tạm dừng: " : "▶ Đang hát: ") + state.current.title;
+        } else {
+          nowEl.textContent = "🎵 Đang chờ bài hát...";
+        }
+        document.getElementById('volDisplay').textContent = state.volume + '%';
+        renderQueue(state.queue || []);
+      } catch (e) {}
+    }
+
+    (async () => {
+      await initDevice();
+      doSearch();
+      fetchState();
+      setInterval(fetchState, 2000);
+    })();
+  </script>
+</body>
+</html>

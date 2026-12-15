@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>Màn Hình Karaoke</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
+    body { background: #000; color: #fff; height: 100vh; overflow: hidden; display: flex; flex-direction: column; }
+
+    .top-bar {
+      background: #141414;
+      height: 46px;
+      padding: 0 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #333;
+      z-index: 10;
+      flex-shrink: 0;
+      gap: 14px;
+    }
+
+    .left-status {
+      flex: 1;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+      min-width: 0;
+    }
+
+    .next-song-banner {
+      font-size: 1.12rem;
+      color: #ffa502;
+      font-weight: bold;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      width: 100%;
+    }
+    .next-song-banner.empty {
+      color: #94a3b8;
+      font-weight: normal;
+      font-size: 1rem;
+    }
+
+    .right-info { display: flex; gap: 10px; align-items: center; flex-shrink: 0; }
+    .room-badge { background: #ff0033; color: #fff; padding: 4px 10px; border-radius: 6px; font-weight: bold; font-size: 0.9rem; display: none; }
+    .host-status { background: #1e293b; color: #38bdf8; border: 1px solid #0284c7; padding: 4px 10px; border-radius: 6px; font-size: 0.85rem; font-weight: bold; }
+
+    .btn-top {
+      background: #2c2c2c;
+      color: #fff;
+      border: 1px solid #555;
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .btn-top:hover { background: #ff0033; border-color: #ff0033; }
+
+    .stage { flex: 1; position: relative; width: 100%; min-height: 0; overflow: hidden; }
+    #player { width: 100%; height: 100%; }
+
+    .welcome-screen { position: absolute; inset: 0; background: radial-gradient(circle, #1f1f1f 0%, #0a0a0a 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; z-index: 5; }
+    .qr-box { background: #fff; padding: 15px; border-radius: 12px; margin: 20px 0; box-shadow: 0 0 30px rgba(255, 0, 51, 0.4); }
+    .url-text { color: #ff4757; font-size: 1.15rem; font-weight: bold; margin-bottom: 15px; }
+    
+    .btn-unlock { background: #2ed573; color: #000; border: none; padding: 14px 28px; font-size: 1.1rem; font-weight: bold; border-radius: 8px; cursor: pointer; box-shadow: 0 4px 15px rgba(46, 213, 115, 0.4); transition: 0.2s; }
+    .btn-unlock:hover { transform: scale(1.05); }
+    .btn-unlock.unlocked { background: #333; color: #2ed573; box-shadow: none; cursor: default; }
+
+    .floating-qr {
+      position: absolute;
+      top: 15px;
+      right: 15px;
+      background: rgba(255, 255, 255, 0.95);
+      padding: 8px;
+      border-radius: 10px;
+      text-align: center;
+      z-index: 8;
+      opacity: 0.92;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.6);
+    }
+    .floating-qr span { display: block; color: #000; font-size: 0.75rem; font-weight: bold; margin-top: 4px; }
+
+    .osd-badge { position: absolute; top: 20px; left: 20px; background: rgba(0, 0, 0, 0.82); border: 1px solid #444; color: #fff; padding: 10px 18px; border-radius: 8px; font-size: 1.1rem; font-weight: bold; z-index: 15; display: none; }
+    .toast-error { position: absolute; top: 20px; left: 50%; transform: translateX(-50%); background: #ff4757; color: #fff; padding: 12px 24px; border-radius: 8px; font-weight: bold; z-index: 20; display: none; }
+  </style>
+</head>
+<body>
+
+  <div class="top-bar">
+    <div class="left-status">
+      <div class="next-song-banner empty" id="nextSongBanner">⏭ Bài kế tiếp: Trống</div>
+    </div>
+    <div class="right-info">
+      <div class="room-badge" id="roomBadge">Phòng: ----</div>
+      <div class="host-status" id="hostStatus">👑 Chờ Chủ phòng quét QR</div>
+      <button class="btn-top" onclick="resetHostRole()" title="Mở lại mã QR để điện thoại khác nhận quyền Chủ phòng">🔄 Đổi Chủ</button>
+      <button class="btn-top" id="fsBtn" onclick="toggleAppFullscreen()">⛶ Toàn màn hình</button>
+    </div>
+  </div>
+
+  <div class="stage">
+    <div id="player"></div>
+    <div class="osd-badge" id="osdBadge">🔊 Âm lượng: 85%</div>
+    <div class="toast-error" id="errorBox"></div>
+
+    <div class="welcome-screen" id="welcomeScreen">
+      <h1 style="font-size: 2rem;" id="welcomeTitle">👑 QUÉT MÃ QR ĐỂ NHẬN QUYỀN CHỦ PHÒNG</h1>
+      <p style="color: #aaa; margin-top: 6px;" id="subWelcome">Điện thoại đầu tiên quét mã sẽ giữ quyền điều khiển & mời khách</p>
+      <div class="qr-box" id="bigQrWrap"><div id="bigQr"></div></div>
+      <div class="url-text" id="remoteUrlText">Đang lấy địa chỉ...</div>
+      <button class="btn-unlock" id="unlockBtn" onclick="unlockAudio()">🔊 Bấm vào đây 1 lần để bật tự động phát</button>
+    </div>
+
+    <div class="floating-qr" id="miniQrBox" style="display: none;">
+      <div id="miniQr"></div>
+      <span id="miniRoomText">Quét làm Chủ</span>
+    </div>
+  </div>
+
+  <script>
+    const isLocalHost = ['127.0.0.1', 'localhost'].includes(window.location.hostname);
+    const urlParams = new URLSearchParams(window.location.search);
+    let roomId = urlParams.get('room');
+
+    if (!isLocalHost && !roomId) {
+      roomId = Math.floor(1000 + Math.random() * 9000).toString();
+      window.history.replaceState({}, '', `?room=${roomId}`);
+    }
+
+    if (roomId) {
+      document.getElementById('roomBadge').style.display = 'inline-block';
+      document.getElementById('roomBadge').textContent = `Phòng: ${roomId}`;
+      document.getElementById('subWelcome').innerHTML = `Mã phòng: <strong style="color:#2ed573;">${roomId}</strong> — Quét đầu tiên để nhận quyền Chủ phòng`;
+      document.getElementById('miniRoomText').textContent = `Chủ P.${roomId}`;
+    }
+
+    const roomQuery = roomId ? `?room=${roomId}` : '';
+
+    let player;
+    let isPlayerReady = false;
+    let isUnlocked = false;
+    let lastSkipSignal = 0;
+    let lastReplaySignal = 0;
+    let currentVideoId = null;
+    let lastPausedState = false;
+    let lastVolume = 85;
+    let osdTimer = null;
+
+    async function resetHostRole() {
+      if (!confirm("Bạn muốn hủy quyền Chủ phòng hiện tại để người khác quét mã QR nhận quyền Chủ?")) return;
+      await fetch(`/api/reset_host${roomQuery}`, { method: 'POST' });
+      showOSD("🔄 Đã mở khóa QR Chủ phòng!");
+    }
+
+    function toggleAppFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+
+    document.addEventListener('fullscreenchange', () => {
+      const fsEl = document.fullscreenElement;
+      const fsBtn = document.getElementById('fsBtn');
+      if (fsEl && fsEl.tagName === 'IFRAME') {
+        document.exitFullscreen().then(() => {
+          document.documentElement.requestFullscreen().catch(() => {});
+        }).catch(() => {});
+        return;
+      }
+      fsBtn.textContent = fsEl ? '✕ Thoát toàn màn hình' : '⛶ Toàn màn hình';
+    });
+
+    const tag = document.createElement('script');
+    tag.src = "https://www.youtube.com/iframe_api";
+    document.head.appendChild(tag);
+
+    function onYouTubeIframeAPIReady() {
+      player = new YT.Player('player', {
+        height: '100%',
+        width: '100%',
+        playerVars: {
+          'autoplay': 1,
+          'controls': 1,
+          'rel': 0,
+          'playsinline': 1,
+          'origin': window.location.origin
+        },
+        events: {
+          'onReady': () => { isPlayerReady = true; },
+          'onStateChange': (e) => {
+            if (e.data === YT.PlayerState.ENDED) triggerNextSong();
+          },
+          'onError': (e) => {
+            showError(`Video không cho phép phát nhúng (Lỗi ${e.data}). Đang chuyển bài tiếp theo...`);
+            setTimeout(triggerNextSong, 2000);
+          }
+        }
+      });
+    }
+
+    function showOSD(text) {
+      const badge = document.getElementById('osdBadge');
+      badge.textContent = text;
+      badge.style.display = 'block';
+      clearTimeout(osdTimer);
+      osdTimer = setTimeout(() => { badge.style.display = 'none'; }, 2400);
+    }
+
+    function unlockAudio() {
+      isUnlocked = true;
+      const btn = document.getElementById('unlockBtn');
+      btn.textContent = "✓ Đã bật chế độ tự động phát";
+      btn.classList.add('unlocked');
+      if (isPlayerReady && player.unMute) {
+        player.unMute();
+        player.setVolume(lastVolume);
+      }
+      if (currentVideoId && isPlayerReady) {
+        player.loadVideoById(currentVideoId);
+      }
+    }
+
+    function showError(msg) {
+      const box = document.getElementById('errorBox');
+      box.textContent = msg;
+      box.style.display = 'block';
+      setTimeout(() => { box.style.display = 'none'; }, 4000);
+    }
+
+    async function initQR() {
+      try {
+        const res = await fetch(`/api/info${roomQuery}`);
+        const data = await res.json();
+        document.getElementById('remoteUrlText').textContent = data.remote_url;
+        new QRCode(document.getElementById('bigQr'), { text: data.remote_url, width: 200, height: 200 });
+        new QRCode(document.getElementById('miniQr'), { text: data.remote_url, width: 90, height: 90 });
+      } catch (e) {
+        const fallbackUrl = roomId
+          ? `${window.location.origin}/remote.html?room=${roomId}&role=host`
+          : `${window.location.origin}/remote.html?role=host`;
+        document.getElementById('remoteUrlText').textContent = fallbackUrl;
+        new QRCode(document.getElementById('bigQr'), { text: fallbackUrl, width: 200, height: 200 });
+        new QRCode(document.getElementById('miniQr'), { text: fallbackUrl, width: 90, height: 90 });
+      }
+    }
+
+    async function triggerNextSong() {
+      const res = await fetch(`/api/next${roomQuery}`, { method: 'POST' });
+      const state = await res.json();
+      handleState(state);
+    }
+
+    function updateHostUI(hasHost) {
+      const hostStatusEl = document.getElementById('hostStatus');
+      const bigQrWrap = document.getElementById('bigQrWrap');
+      const welcomeTitle = document.getElementById('welcomeTitle');
+      const subWelcome = document.getElementById('subWelcome');
+      const miniQrBox = document.getElementById('miniQrBox');
+
+      if (hasHost) {
+        hostStatusEl.textContent = "👑 Đã có Chủ phòng";
+        hostStatusEl.style.color = "#2ed573";
+        hostStatusEl.style.borderColor = "#2ed573";
+        bigQrWrap.style.display = 'none';
+        welcomeTitle.textContent = "👑 CHỦ PHÒNG ĐÃ KẾT NỐI";
+        subWelcome.textContent = "Bấm nút '📲 Mời' trên điện thoại Chủ phòng để lấy mã QR cho khách chọn bài";
+        miniQrBox.style.display = 'none';
+      } else {
+        hostStatusEl.textContent = "👑 Chờ Chủ phòng quét QR";
+        hostStatusEl.style.color = "#38bdf8";
+        hostStatusEl.style.borderColor = "#0284c7";
+        bigQrWrap.style.display = 'block';
+        welcomeTitle.textContent = "👑 QUÉT MÃ QR ĐỂ NHẬN QUYỀN CHỦ PHÒNG";
+        subWelcome.textContent = "Điện thoại đầu tiên quét mã sẽ giữ quyền điều khiển & mời khách";
+        if (currentVideoId) {
+          miniQrBox.style.display = 'block';
+        }
+      }
+    }
+
+    function handleState(state) {
+      updateHostUI(state.has_host);
+
+      if (state.skip_signal > lastSkipSignal) {
+        lastSkipSignal = state.skip_signal;
+        triggerNextSong();
+        return;
+      }
+
+      if (state.replay_signal !== undefined) {
+        if (lastReplaySignal === 0 && state.replay_signal > 0 && !currentVideoId) {
+          lastReplaySignal = state.replay_signal;
+        } else if (state.replay_signal > lastReplaySignal) {
+          lastReplaySignal = state.replay_signal;
+          if (isPlayerReady && currentVideoId) {
+            player.seekTo(0, true);
+            player.playVideo();
+            lastPausedState = false;
+            showOSD("🔁 Hát lại từ đầu");
+          }
+        }
+      }
+
+      const bannerEl = document.getElementById('nextSongBanner');
+      if (state.queue.length > 0) {
+        bannerEl.classList.remove('empty');
+        bannerEl.textContent = `⏭ Bài kế tiếp: ${state.queue[0].title}`;
+      } else {
+        bannerEl.classList.add('empty');
+        bannerEl.textContent = "⏭ Bài kế tiếp: Trống";
+      }
+
+      if (!state.current && state.queue.length > 0) {
+        triggerNextSong();
+        return;
+      }
+
+      if (state.current) {
+        if (state.current.id !== currentVideoId && isPlayerReady) {
+          currentVideoId = state.current.id;
+          lastPausedState = false;
+          document.getElementById('welcomeScreen').style.display = 'none';
+          document.getElementById('miniQrBox').style.display = state.has_host ? 'none' : 'block';
+          player.loadVideoById(state.current.id);
+          player.setVolume(state.volume);
+          if (!isUnlocked) {
+            player.mute();
+            player.playVideo();
+            setTimeout(() => { player.unMute(); }, 500);
+          }
+        }
+
+        if (isPlayerReady && state.is_paused !== lastPausedState) {
+          lastPausedState = state.is_paused;
+          if (state.is_paused) {
+            player.pauseVideo();
+            showOSD("⏸ Đã tạm dừng");
+          } else {
+            player.playVideo();
+            showOSD("▶ Tiếp tục phát");
+          }
+        }
+
+        if (isPlayerReady && state.volume !== lastVolume) {
+          lastVolume = state.volume;
+          player.unMute();
+          player.setVolume(lastVolume);
+          showOSD(`🔊 Âm lượng: ${lastVolume}%`);
+        }
+
+      } else {
+        currentVideoId = null;
+        document.getElementById('welcomeScreen').style.display = 'flex';
+        document.getElementById('miniQrBox').style.display = 'none';
+      }
+    }
+
+    setInterval(async () => {
+      try {
+        const res = await fetch(`/api/state${roomQuery}`);
+        const state = await res.json();
+        handleState(state);
+      } catch (e) {}
+    }, 1200);
+
+    initQR();
+  </script>
+</body>
+</html>
