@@ -15,21 +15,39 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
       border-bottom: 1px solid #334155;
       flex-shrink: 0;
+    }
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .room-badge {
+      padding: 3px 9px;
+      border-radius: 20px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: #0f172a;
+      color: #38bdf8;
+      border: 1px solid #0284c7;
+      white-space: nowrap;
     }
     .role-badge {
       padding: 4px 10px;
       border-radius: 20px;
       font-size: 0.82rem;
       font-weight: bold;
+      white-space: nowrap;
     }
     .role-host { background: #f59e0b; color: #000; }
     .role-guest { background: #334155; color: #cbd5e1; }
 
     .now-box {
       background: #020617;
-      padding: 8px 14px;
+      padding: 9px 14px;
       font-size: 0.85rem;
       color: #2ed573;
       white-space: nowrap;
@@ -37,15 +55,23 @@
       text-overflow: ellipsis;
       border-bottom: 1px solid #1e293b;
       flex-shrink: 0;
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      transition: background 0.15s ease;
+    }
+    .now-box.holding {
+      background: #0f2a1d;
     }
 
     .host-panel {
       background: #1e293b;
-      padding: 8px 10px;
+      padding: 7px 10px;
       border-bottom: 1px solid #334155;
       display: none;
       flex-direction: column;
-      gap: 8px;
+      gap: 7px;
       flex-shrink: 0;
     }
     .host-row {
@@ -59,16 +85,64 @@
       background: #334155;
       color: #fff;
       border: 1px solid #475569;
-      padding: 8px 4px;
+      padding: 7px 4px;
       border-radius: 8px;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       font-weight: bold;
       cursor: pointer;
       text-align: center;
     }
     .btn-ctrl:active { transform: scale(0.96); }
     .btn-invite { background: #10b981; color: #000; border: none; font-weight: 800; }
-    .vol-text { font-weight: bold; color: #38bdf8; min-width: 44px; text-align: center; font-size: 0.9rem; }
+
+    /* Thanh trượt âm lượng nằm ngang */
+    .vol-slider-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 2px 2px 0;
+    }
+    .vol-icon {
+      font-size: 1rem;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+    .vol-slider {
+      flex: 1;
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 999px;
+      background: #334155;
+      outline: none;
+      cursor: pointer;
+    }
+    .vol-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #38bdf8;
+      border: 2px solid #0f172a;
+      box-shadow: 0 1px 6px rgba(0, 0, 0, 0.5);
+    }
+    .vol-slider::-moz-range-thumb {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #38bdf8;
+      border: 2px solid #0f172a;
+      box-shadow: 0 1px 6px rgba(0, 0, 0, 0.5);
+    }
+    .vol-text {
+      font-weight: bold;
+      color: #38bdf8;
+      min-width: 40px;
+      text-align: right;
+      font-size: 0.85rem;
+      flex-shrink: 0;
+    }
 
     .tabs {
       display: flex;
@@ -78,14 +152,15 @@
     }
     .tab-btn {
       flex: 1;
-      padding: 11px;
+      padding: 10px 4px;
       background: none;
       border: none;
       color: #94a3b8;
       font-weight: bold;
-      font-size: 0.95rem;
+      font-size: 0.86rem;
       cursor: pointer;
       border-bottom: 3px solid transparent;
+      white-space: nowrap;
     }
     .tab-btn.active { color: #38bdf8; border-bottom-color: #38bdf8; background: #0f172a; }
 
@@ -215,6 +290,81 @@
     }
     .btn-q.del { background: #7f1d1d; border-color: #ef4444; }
 
+    /* Giao diện Playlist */
+    .pl-chips {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 10px;
+      margin-bottom: 8px;
+      border-bottom: 1px solid #1e293b;
+    }
+    .pl-chip {
+      padding: 6px 12px;
+      border-radius: 20px;
+      border: 1px solid #475569;
+      background: #1e293b;
+      color: #cbd5e1;
+      font-size: 0.82rem;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .pl-chip.active {
+      background: #ec4899;
+      color: #fff;
+      border-color: #ec4899;
+    }
+    .pl-toolbar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .pl-input {
+      flex: 1;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid #475569;
+      background: #1e293b;
+      color: #fff;
+      font-size: 0.88rem;
+    }
+    .pl-create-btn {
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: none;
+      background: #0284c7;
+      color: #fff;
+      font-weight: bold;
+      font-size: 0.85rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .pl-list-modal {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 12px 0;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+    .pl-option-btn {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: #f8fafc;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .pl-option-btn:active { background: #1e293b; }
+    .pl-option-count { font-size: 0.78rem; color: #94a3b8; }
+
     .modal-overlay {
       display: none;
       position: fixed;
@@ -247,7 +397,6 @@
       cursor: pointer;
     }
 
-    /* Popup xem chi tiết bài hát */
     .preview-card {
       background: #1e293b;
       color: #f8fafc;
@@ -270,9 +419,7 @@
       background: #000;
       display: block;
     }
-    .preview-body {
-      padding: 16px;
-    }
+    .preview-body { padding: 16px; }
     .preview-title {
       font-size: 1.05rem;
       font-weight: 700;
@@ -286,10 +433,7 @@
       color: #38bdf8;
       margin-bottom: 16px;
     }
-    .preview-btns {
-      display: flex;
-      gap: 10px;
-    }
+    .preview-btns { display: flex; gap: 10px; }
     .btn-preview-cancel {
       flex: 1;
       padding: 11px;
@@ -335,11 +479,14 @@
 <body>
 
   <div class="header">
-    <div style="font-weight: bold; font-size: 1rem;">🎤 KARAOKE REMOTE</div>
+    <div class="header-left">
+      <div style="font-weight: bold; font-size: 1rem; white-space: nowrap;">🎤 REMOTE</div>
+      <div id="roomBadge" class="room-badge">🏠 Phòng: default</div>
+    </div>
     <div id="roleBadge" class="role-badge role-guest">👤 Khách</div>
   </div>
 
-  <div class="now-box" id="nowBox">🎵 Đang chờ bài hát...</div>
+  <div class="now-box" id="nowBox" title="Giữ tay để lưu vào playlist">🎵 Đang chờ bài hát...</div>
 
   <div class="host-panel" id="hostPanel">
     <div class="host-row">
@@ -348,16 +495,19 @@
       <button class="btn-ctrl" onclick="sendControl('skip')">⏭ Qua bài</button>
       <button class="btn-ctrl btn-invite" onclick="openInviteModal()">📲 Mời</button>
     </div>
-    <div class="host-row">
-      <button class="btn-ctrl" onclick="sendControl('vol_down')">🔉 Giảm âm</button>
+    <div class="vol-slider-row">
+      <span class="vol-icon" id="volIcon">🔊</span>
+      <input type="range" id="volSlider" class="vol-slider" min="0" max="100" step="5" value="85"
+             oninput="onVolumeSliderInput(this.value)"
+             onchange="onVolumeSliderChange(this.value)">
       <div class="vol-text" id="volDisplay">85%</div>
-      <button class="btn-ctrl" onclick="sendControl('vol_up')">🔊 Tăng âm</button>
     </div>
   </div>
 
   <div class="tabs">
     <button class="tab-btn active" id="tabSearchBtn" onclick="switchTab('search')">🔍 Chọn Bài</button>
     <button class="tab-btn" id="tabQueueBtn" onclick="switchTab('queue')">📋 Đã Chọn (<span id="qCount">0</span>)</button>
+    <button class="tab-btn" id="tabPlaylistBtn" onclick="switchTab('playlist')">❤️ Playlist (<span id="plCount">0</span>)</button>
   </div>
 
   <div class="search-tab-wrap" id="searchTab">
@@ -378,6 +528,15 @@
     <div id="queueList"></div>
   </div>
 
+  <div class="content" id="playlistTab" style="display: none;">
+    <div class="pl-toolbar">
+      <input type="text" id="newPlaylistInput" class="pl-input" placeholder="Tên playlist mới..." onkeydown="if(event.key==='Enter') createPlaylistFromTab()">
+      <button class="pl-create-btn" onclick="createPlaylistFromTab()">+ Tạo</button>
+    </div>
+    <div class="pl-chips" id="playlistChips"></div>
+    <div id="playlistSongs"></div>
+  </div>
+
   <div class="modal-overlay" id="inviteModal">
     <div class="modal-card">
       <h3 style="margin-bottom: 6px;">📲 MỜI KHÁCH CHỌN BÀI</h3>
@@ -388,7 +547,6 @@
     </div>
   </div>
 
-  <!-- Cửa sổ xem chi tiết tên đầy đủ & ảnh nền bài hát -->
   <div class="modal-overlay" id="previewModal" onclick="if(event.target===this) closePreviewModal()">
     <div class="preview-card">
       <img id="previewBanner" class="preview-banner" src="" alt="Ảnh nền bài hát">
@@ -403,13 +561,33 @@
     </div>
   </div>
 
+  <!-- Cửa sổ chọn Playlist khi giữ tay vào bài đang phát -->
+  <div class="modal-overlay" id="playlistModal" onclick="if(event.target===this) closePlaylistModal()">
+    <div class="preview-card">
+      <div class="preview-body">
+        <div style="font-size:0.8rem; color:#ec4899; font-weight:700; margin-bottom:4px;">❤️ LƯU VÀO PLAYLIST</div>
+        <div id="plModalSongTitle" class="preview-title" style="font-size:0.98rem; margin-bottom:10px;"></div>
+        <div id="plModalOptions" class="pl-list-modal"></div>
+        <div class="pl-toolbar" style="margin-bottom:12px;">
+          <input type="text" id="plModalNewName" class="pl-input" placeholder="Hoặc tạo playlist mới..." onkeydown="if(event.key==='Enter') createAndSaveToPlaylist()">
+          <button class="pl-create-btn" onclick="createAndSaveToPlaylist()">+ Lưu</button>
+        </div>
+        <button class="btn-preview-cancel" style="width:100%;" onclick="closePlaylistModal()">Đóng</button>
+      </div>
+    </div>
+  </div>
+
   <div class="toast" id="toast"></div>
 
   <script>
     const urlParams = new URLSearchParams(window.location.search);
-    const roomId = urlParams.get('room');
+    const rawRoom = (urlParams.get('room') || '').trim();
+    const roomId = rawRoom || null;
+    const effectiveRoomLabel = rawRoom || 'default';
     const roleParam = urlParams.get('role') || 'guest';
-    const roomQuery = roomId ? `?room=${roomId}` : '';
+    const roomQuery = roomId ? `?room=${encodeURIComponent(roomId)}` : '';
+
+    document.getElementById('roomBadge').textContent = `🏠 Phòng: ${effectiveRoomLabel}`;
 
     let deviceId = localStorage.getItem('karaoke_device_id');
     if (!deviceId) {
@@ -420,6 +598,12 @@
     let isHost = false;
     let activeRecognition = null;
     let previewSongIndex = -1;
+    let currentPlayingSong = null;
+    let serverVolume = 85;
+    let isDraggingVolume = false;
+    let pendingPlaylistSong = null;
+    let activePlaylistName = 'Yêu thích';
+    const PLAYLIST_STORAGE_KEY = 'karaoke_playlists_v1';
     window._searchCache = [];
 
     function showToast(msg, isError = false) {
@@ -430,6 +614,49 @@
       t.style.display = 'block';
       clearTimeout(window._toastTimer);
       window._toastTimer = setTimeout(() => { t.style.display = 'none'; }, 2500);
+    }
+
+    function updateVolumeUI(volume) {
+      const v = Math.max(0, Math.min(100, Number(volume) || 0));
+      document.getElementById('volDisplay').textContent = v + '%';
+      document.getElementById('volSlider').value = v;
+      document.getElementById('volIcon').textContent = v === 0 ? '🔇' : (v < 40 ? '🔉' : '🔊');
+    }
+
+    function onVolumeSliderInput(val) {
+      isDraggingVolume = true;
+      updateVolumeUI(val);
+    }
+
+    async function onVolumeSliderChange(val) {
+      const target = Math.max(0, Math.min(100, Number(val)));
+      const diff = target - serverVolume;
+      const stepSize = 5;
+      const steps = Math.round(Math.abs(diff) / stepSize);
+      const action = diff > 0 ? 'vol_up' : 'vol_down';
+
+      try {
+        for (let i = 0; i < steps; i++) {
+          const res = await fetch(`/api/control${roomQuery}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ device_id: deviceId, action })
+          });
+          const data = await res.json();
+          if (res.ok && data.volume !== undefined) {
+            serverVolume = data.volume;
+            if ((action === 'vol_up' && serverVolume >= target) ||
+                (action === 'vol_down' && serverVolume <= target)) {
+              break;
+            }
+          }
+        }
+        updateVolumeUI(serverVolume);
+      } catch (e) {
+        showToast("Lỗi chỉnh âm lượng!", true);
+      } finally {
+        isDraggingVolume = false;
+      }
     }
 
     async function initDevice() {
@@ -455,7 +682,8 @@
         badge.className = "role-badge role-host";
         hostPanel.style.display = 'flex';
         if (volume !== undefined) {
-          document.getElementById('volDisplay').textContent = volume + '%';
+          serverVolume = volume;
+          updateVolumeUI(volume);
         }
       } else {
         badge.textContent = "👤 Khách";
@@ -467,8 +695,11 @@
     function switchTab(tab) {
       document.getElementById('searchTab').style.display = tab === 'search' ? 'flex' : 'none';
       document.getElementById('queueTab').style.display = tab === 'queue' ? 'block' : 'none';
+      document.getElementById('playlistTab').style.display = tab === 'playlist' ? 'block' : 'none';
       document.getElementById('tabSearchBtn').classList.toggle('active', tab === 'search');
       document.getElementById('tabQueueBtn').classList.toggle('active', tab === 'queue');
+      document.getElementById('tabPlaylistBtn').classList.toggle('active', tab === 'playlist');
+      if (tab === 'playlist') renderPlaylistsUI();
     }
 
     function toggleClearBtn() {
@@ -692,7 +923,8 @@
       });
       const data = await res.json();
       if (res.ok && data.volume !== undefined) {
-        document.getElementById('volDisplay').textContent = data.volume + '%';
+        serverVolume = data.volume;
+        if (!isDraggingVolume) updateVolumeUI(serverVolume);
       }
     }
 
@@ -733,12 +965,210 @@
       `).join('');
     }
 
+    /* ===== QUẢN LÝ PLAYLIST (lưu trên thiết bị bằng localStorage) ===== */
+    function loadPlaylists() {
+      try {
+        const raw = localStorage.getItem(PLAYLIST_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : null;
+        if (parsed && typeof parsed === 'object' && Object.keys(parsed).length > 0) {
+          return parsed;
+        }
+      } catch (e) {}
+      return { 'Yêu thích': [] };
+    }
+
+    function savePlaylists(data) {
+      localStorage.setItem(PLAYLIST_STORAGE_KEY, JSON.stringify(data));
+      updatePlaylistBadge(data);
+    }
+
+    function updatePlaylistBadge(data = loadPlaylists()) {
+      const total = Object.values(data).reduce((sum, arr) => sum + (Array.isArray(arr) ? arr.length : 0), 0);
+      document.getElementById('plCount').textContent = total;
+    }
+
+    function openPlaylistModalForSong(song) {
+      if (!song || !song.id) {
+        showToast("Chưa có bài hát nào đang phát!", true);
+        return;
+      }
+      pendingPlaylistSong = {
+        id: song.id,
+        title: song.title || '',
+        channel: song.channel || '',
+        duration: song.duration || ''
+      };
+      document.getElementById('plModalSongTitle').textContent = pendingPlaylistSong.title;
+      document.getElementById('plModalNewName').value = '';
+      renderPlaylistModalOptions();
+      document.getElementById('playlistModal').style.display = 'flex';
+    }
+
+    function renderPlaylistModalOptions() {
+      const data = loadPlaylists();
+      const box = document.getElementById('plModalOptions');
+      const names = Object.keys(data);
+      box.innerHTML = names.map((name, idx) => {
+        const songs = data[name] || [];
+        const exists = pendingPlaylistSong && songs.some(s => s.id === pendingPlaylistSong.id);
+        return `
+          <button class="pl-option-btn" onclick="savePendingSongToPlaylistByIndex(${idx})">
+            <span>${exists ? '✅ ' : '📁 '}${escapeHtml(name)}</span>
+            <span class="pl-option-count">${songs.length} bài</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function savePendingSongToPlaylistByIndex(idx) {
+      const data = loadPlaylists();
+      const name = Object.keys(data)[idx];
+      if (name) savePendingSongToPlaylist(name);
+    }
+
+    function savePendingSongToPlaylist(name) {
+      if (!pendingPlaylistSong) return;
+      const data = loadPlaylists();
+      if (!data[name]) data[name] = [];
+      if (data[name].some(s => s.id === pendingPlaylistSong.id)) {
+        showToast(`Bài này đã có trong "${name}"!`);
+        closePlaylistModal();
+        return;
+      }
+      data[name].unshift(pendingPlaylistSong);
+      activePlaylistName = name;
+      savePlaylists(data);
+      renderPlaylistsUI();
+      closePlaylistModal();
+      showToast(`❤️ Đã lưu vào "${name}"!`);
+    }
+
+    function createAndSaveToPlaylist() {
+      const input = document.getElementById('plModalNewName');
+      const name = input.value.trim();
+      if (!name) {
+        showToast("Hãy nhập tên playlist!", true);
+        return;
+      }
+      savePendingSongToPlaylist(name);
+    }
+
+    function closePlaylistModal() {
+      document.getElementById('playlistModal').style.display = 'none';
+      pendingPlaylistSong = null;
+    }
+
+    function createPlaylistFromTab() {
+      const input = document.getElementById('newPlaylistInput');
+      const name = input.value.trim();
+      if (!name) return;
+      const data = loadPlaylists();
+      if (!data[name]) {
+        data[name] = [];
+        savePlaylists(data);
+      }
+      activePlaylistName = name;
+      input.value = '';
+      renderPlaylistsUI();
+      showToast(`📁 Đã chọn playlist "${name}"`);
+    }
+
+    function selectPlaylistChipByIndex(idx) {
+      const names = Object.keys(loadPlaylists());
+      if (names[idx]) {
+        activePlaylistName = names[idx];
+        renderPlaylistsUI();
+      }
+    }
+
+    function addPlaylistSong(idx) {
+      const data = loadPlaylists();
+      const songs = data[activePlaylistName] || [];
+      if (songs[idx]) addSong(songs[idx], false);
+    }
+
+    function removePlaylistSong(idx) {
+      const data = loadPlaylists();
+      if (!data[activePlaylistName]) return;
+      data[activePlaylistName].splice(idx, 1);
+      savePlaylists(data);
+      renderPlaylistsUI();
+      showToast("🗑 Đã xóa khỏi playlist");
+    }
+
+    function renderPlaylistsUI() {
+      const data = loadPlaylists();
+      const names = Object.keys(data);
+      if (!data[activePlaylistName]) activePlaylistName = names[0];
+
+      document.getElementById('playlistChips').innerHTML = names.map((name, idx) => `
+        <button class="pl-chip ${name === activePlaylistName ? 'active' : ''}" onclick="selectPlaylistChipByIndex(${idx})">
+          ${escapeHtml(name)} (${(data[name] || []).length})
+        </button>
+      `).join('');
+
+      const songs = data[activePlaylistName] || [];
+      const listEl = document.getElementById('playlistSongs');
+      if (!songs.length) {
+        listEl.innerHTML = '<p style="text-align:center; color:#94a3b8; padding:24px 12px;">Chưa có bài hát nào.<br><span style="font-size:0.82rem;">Giữ tay vào bài đang hát ở phía trên để lưu vào playlist này!</span></p>';
+        return;
+      }
+
+      listEl.innerHTML = songs.map((song, idx) => `
+        <div class="song-item">
+          <img class="song-thumb" src="https://i.ytimg.com/vi/${song.id}/mqdefault.jpg" alt="">
+          <div class="song-info">
+            <div class="song-title">${escapeHtml(song.title)}</div>
+            <div class="song-meta">${escapeHtml(song.channel || '')} ${song.duration ? '• ' + song.duration : ''}</div>
+          </div>
+          <div class="q-actions">
+            <button class="btn-add" style="padding:7px 10px;" onclick="addPlaylistSong(${idx})">+ Chọn</button>
+            <button class="btn-q del" onclick="removePlaylistSong(${idx})" title="Xóa khỏi playlist">🗑</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    /* ===== GIỮ TAY (LONG-PRESS) VÀO #nowBox ===== */
+    (function setupNowBoxLongPress() {
+      const nowEl = document.getElementById('nowBox');
+      let pressTimer = null;
+
+      const startHold = () => {
+        if (!currentPlayingSong) return;
+        nowEl.classList.add('holding');
+        clearTimeout(pressTimer);
+        pressTimer = setTimeout(() => {
+          nowEl.classList.remove('holding');
+          if (navigator.vibrate) navigator.vibrate(35);
+          openPlaylistModalForSong(currentPlayingSong);
+        }, 500);
+      };
+
+      const cancelHold = () => {
+        nowEl.classList.remove('holding');
+        clearTimeout(pressTimer);
+      };
+
+      nowEl.addEventListener('touchstart', startHold, { passive: true });
+      nowEl.addEventListener('touchend', cancelHold);
+      nowEl.addEventListener('touchmove', cancelHold);
+      nowEl.addEventListener('touchcancel', cancelHold);
+
+      nowEl.addEventListener('mousedown', startHold);
+      nowEl.addEventListener('mouseup', cancelHold);
+      nowEl.addEventListener('mouseleave', cancelHold);
+      nowEl.addEventListener('contextmenu', (e) => {
+        if (currentPlayingSong) e.preventDefault();
+      });
+    })();
+
     function openInviteModal() {
       const modal = document.getElementById('inviteModal');
       const container = document.getElementById('guestQrContainer');
       container.innerHTML = '';
       const guestUrl = roomId
-        ? `${window.location.origin}${window.location.pathname}?room=${roomId}&role=guest`
+        ? `${window.location.origin}${window.location.pathname}?room=${encodeURIComponent(roomId)}&role=guest`
         : `${window.location.origin}${window.location.pathname}?role=guest`;
 
       new QRCode(container, { text: guestUrl, width: 210, height: 210 });
@@ -760,17 +1190,22 @@
         const res = await fetch(`/api/state${roomQuery}`);
         const state = await res.json();
         const nowEl = document.getElementById('nowBox');
+        currentPlayingSong = state.current || null;
         if (state.current) {
           nowEl.textContent = (state.is_paused ? "⏸ Tạm dừng: " : "▶ Đang hát: ") + state.current.title;
         } else {
           nowEl.textContent = "🎵 Đang chờ bài hát...";
         }
-        document.getElementById('volDisplay').textContent = state.volume + '%';
+        serverVolume = state.volume;
+        if (!isDraggingVolume) {
+          updateVolumeUI(state.volume);
+        }
         renderQueue(state.queue || []);
       } catch (e) {}
     }
 
     (async () => {
+      updatePlaylistBadge();
       await initDevice();
       doSearch();
       fetchState();
