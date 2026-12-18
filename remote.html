@@ -6,17 +6,39 @@
   <title>Điều Khiển Karaoke</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
-    body { background: #0f172a; color: #f8fafc; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    :root {
+      --bg: #0c120f;
+      --surface: #151e1a;
+      --surface-2: #1d2924;
+      --border: #26362f;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #34d399;
+      --accent-dark: #064e3b;
+      --accent-pill: rgba(52, 211, 153, 0.16);
+      --amber: #f59e0b;
+      --pink: #ec4899;
+      --danger: #ef4444;
+    }
 
+    body {
+      background: var(--bg);
+      color: var(--text);
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* ===== TOP HEADER ===== */
     .header {
-      background: #1e293b;
-      padding: 10px 14px;
+      background: var(--bg);
+      padding: 10px 14px 6px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      border-bottom: 1px solid #334155;
       flex-shrink: 0;
     }
     .header-left {
@@ -25,86 +47,226 @@
       gap: 8px;
       min-width: 0;
     }
-    .room-badge {
-      padding: 3px 9px;
-      border-radius: 20px;
-      font-size: 0.78rem;
+    .room-title {
+      font-size: 1rem;
       font-weight: 700;
-      background: #0f172a;
-      color: #38bdf8;
-      border: 1px solid #0284c7;
-      white-space: nowrap;
-    }
-    .role-badge {
-      padding: 4px 10px;
-      border-radius: 20px;
-      font-size: 0.82rem;
-      font-weight: bold;
-      white-space: nowrap;
-    }
-    .role-host { background: #f59e0b; color: #000; }
-    .role-guest { background: #334155; color: #cbd5e1; }
-
-    .now-box {
-      background: #020617;
-      padding: 9px 14px;
-      font-size: 0.85rem;
-      color: #2ed573;
+      color: #cbd5e1;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      border-bottom: 1px solid #1e293b;
-      flex-shrink: 0;
-      cursor: pointer;
-      user-select: none;
-      -webkit-user-select: none;
-      -webkit-touch-callout: none;
-      transition: background 0.15s ease;
     }
-    .now-box.holding {
-      background: #0f2a1d;
+    .room-code {
+      color: var(--accent);
+      letter-spacing: 0.5px;
+      font-weight: 800;
     }
-
-    .host-panel {
-      background: #1e293b;
-      padding: 7px 10px;
-      border-bottom: 1px solid #334155;
-      display: none;
-      flex-direction: column;
-      gap: 7px;
-      flex-shrink: 0;
-    }
-    .host-row {
-      display: flex;
-      gap: 6px;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .btn-ctrl {
-      flex: 1;
-      background: #334155;
-      color: #fff;
-      border: 1px solid #475569;
-      padding: 7px 4px;
-      border-radius: 8px;
-      font-size: 0.8rem;
-      font-weight: bold;
-      cursor: pointer;
-      text-align: center;
-    }
-    .btn-ctrl:active { transform: scale(0.96); }
-    .btn-invite { background: #10b981; color: #000; border: none; font-weight: 800; }
-
-    /* Thanh trượt âm lượng nằm ngang */
-    .vol-slider-row {
+    .header-right {
       display: flex;
       align-items: center;
       gap: 8px;
+      flex-shrink: 0;
+    }
+    .role-badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .role-host {
+      background: var(--accent-pill);
+      color: var(--accent);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+    }
+    .role-guest {
+      background: var(--surface-2);
+      color: #cbd5e1;
+      border: 1px solid var(--border);
+    }
+    .qr-icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 1.05rem;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .qr-icon-btn:active { transform: scale(0.94); }
+
+    /* ===== MAIN SCROLL AREA ===== */
+    .main-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    /* ===== NOW PLAYING CARD ===== */
+    .now-card {
+      margin: 6px 12px 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      flex-shrink: 0;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+    }
+    .now-top {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+    .now-thumb-wrap {
+      width: 132px;
+      aspect-ratio: 16 / 9;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #090d0b;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .now-thumb {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: none;
+    }
+    .now-thumb-placeholder {
+      font-size: 1.8rem;
+      color: #475569;
+    }
+    .now-meta-col {
+      flex: 1;
+      min-width: 0;
+      cursor: pointer;
+    }
+    .now-badges {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 5px;
+    }
+    .now-status-badge {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      background: var(--accent-pill);
+      color: var(--accent);
+      white-space: nowrap;
+    }
+    .now-status-badge.paused {
+      background: rgba(245, 158, 11, 0.18);
+      color: var(--amber);
+    }
+    .now-status-badge.idle {
+      background: var(--surface-2);
+      color: var(--muted);
+    }
+    .now-duration {
+      font-size: 0.76rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .now-title {
+      font-size: 1rem;
+      font-weight: 700;
+      line-height: 1.3;
+      color: #fff;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      word-break: break-word;
+      margin-bottom: 4px;
+    }
+    .now-channel {
+      font-size: 0.76rem;
+      color: var(--accent);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .btn-heart {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: #fff;
+      font-size: 1.15rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+    .btn-heart:active { transform: scale(0.9); }
+    .btn-heart.saved {
+      background: rgba(236, 72, 153, 0.2);
+      border-color: var(--pink);
+    }
+    .btn-heart:disabled {
+      opacity: 0.35;
+      cursor: default;
+    }
+
+    /* Host controls inside Now Playing Card */
+    .host-controls-wrap {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .host-btn-row {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr 1fr;
+      gap: 8px;
+    }
+    .btn-ctrl {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 10px 8px;
+      border-radius: 12px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+    .btn-ctrl:active { transform: scale(0.96); background: #25362e; }
+
+    .vol-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
       padding: 2px 2px 0;
     }
     .vol-icon {
       font-size: 1rem;
-      line-height: 1;
+      color: var(--muted);
       flex-shrink: 0;
     }
     .vol-slider {
@@ -113,7 +275,7 @@
       appearance: none;
       height: 6px;
       border-radius: 999px;
-      background: #334155;
+      background: linear-gradient(to right, var(--accent) 0%, var(--accent) 85%, #26362f 85%, #26362f 100%);
       outline: none;
       cursor: pointer;
     }
@@ -123,86 +285,107 @@
       width: 20px;
       height: 20px;
       border-radius: 50%;
-      background: #38bdf8;
-      border: 2px solid #0f172a;
-      box-shadow: 0 1px 6px rgba(0, 0, 0, 0.5);
+      background: var(--accent);
+      border: 2px solid var(--bg);
+      box-shadow: 0 1px 8px rgba(52, 211, 153, 0.45);
     }
     .vol-slider::-moz-range-thumb {
       width: 20px;
       height: 20px;
       border-radius: 50%;
-      background: #38bdf8;
-      border: 2px solid #0f172a;
-      box-shadow: 0 1px 6px rgba(0, 0, 0, 0.5);
+      background: var(--accent);
+      border: 2px solid var(--bg);
+      box-shadow: 0 1px 8px rgba(52, 211, 153, 0.45);
     }
     .vol-text {
-      font-weight: bold;
-      color: #38bdf8;
-      min-width: 40px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--muted);
+      min-width: 38px;
       text-align: right;
-      font-size: 0.85rem;
       flex-shrink: 0;
     }
 
-    .tabs {
-      display: flex;
-      background: #1e293b;
-      border-bottom: 1px solid #334155;
-      flex-shrink: 0;
-    }
-    .tab-btn {
+    /* ===== TAB PANELS ===== */
+    .tab-panel {
       flex: 1;
-      padding: 10px 4px;
-      background: none;
-      border: none;
-      color: #94a3b8;
-      font-weight: bold;
-      font-size: 0.86rem;
-      cursor: pointer;
-      border-bottom: 3px solid transparent;
-      white-space: nowrap;
-    }
-    .tab-btn.active { color: #38bdf8; border-bottom-color: #38bdf8; background: #0f172a; }
-
-    .search-tab-wrap {
-      flex: 1;
-      display: flex;
+      display: none;
       flex-direction: column;
       min-height: 0;
       overflow: hidden;
     }
-    .sticky-search-header {
-      background: #0f172a;
-      padding: 10px 12px;
-      border-bottom: 1px solid #1e293b;
-      flex-shrink: 0;
-      z-index: 10;
-      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+    .tab-panel.active {
+      display: flex;
     }
-    .search-bar { display: flex; gap: 6px; margin: 0; }
-    .scrollable-list {
+    .section-header {
+      padding: 4px 16px 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .section-title {
+      font-size: 0.8rem;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+    .count-pill {
+      background: var(--surface-2);
+      color: #cbd5e1;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+
+    .scroll-body {
       flex: 1;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
-      padding: 10px 12px 24px;
+      padding: 0 12px 16px;
     }
 
-    .content { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 12px; }
+    /* Empty queue state */
+    .empty-card {
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: 16px;
+      padding: 36px 18px;
+      text-align: center;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    .empty-icon {
+      font-size: 2rem;
+      margin-bottom: 8px;
+      opacity: 0.65;
+    }
 
+    /* Search bar */
+    .search-header {
+      padding: 2px 12px 10px;
+      flex-shrink: 0;
+    }
+    .search-bar { display: flex; gap: 6px; }
     .input-wrap { position: relative; flex: 1; display: flex; align-items: center; }
     .search-input {
       width: 100%;
       padding: 10px 34px 10px 12px;
-      border-radius: 8px;
-      border: 1px solid #475569;
-      background: #1e293b;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
       color: #fff;
-      font-size: 0.95rem;
+      font-size: 0.94rem;
+      outline: none;
     }
+    .search-input:focus { border-color: var(--accent); }
     .clear-btn {
       position: absolute;
       right: 8px;
-      background: #475569;
+      background: var(--surface-2);
       color: #fff;
       border: none;
       width: 22px;
@@ -213,23 +396,35 @@
       display: none;
     }
     .icon-btn {
-      padding: 0 12px;
-      border-radius: 8px;
-      border: none;
-      background: #0284c7;
-      color: #fff;
-      font-weight: bold;
-      font-size: 1rem;
+      padding: 0 13px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.94rem;
       cursor: pointer;
+      white-space: nowrap;
     }
-    .icon-btn.recording { background: #ef4444; animation: pulse 1s infinite; }
-    @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.5; } 100% { opacity: 1; } }
+    .icon-btn.primary {
+      background: var(--accent);
+      color: #052e16;
+      border: none;
+    }
+    .icon-btn.recording {
+      background: var(--danger);
+      color: #fff;
+      border-color: var(--danger);
+      animation: pulse 1s infinite;
+    }
+    @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.55; } 100% { opacity: 1; } }
 
+    /* Song item */
     .song-item {
-      background: #1e293b;
-      border: 1px solid #334155;
-      border-radius: 10px;
-      padding: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 9px 10px;
       margin-bottom: 8px;
       display: flex;
       align-items: center;
@@ -243,102 +438,112 @@
       gap: 10px;
       cursor: pointer;
     }
-    .song-clickable:active { opacity: 0.75; }
-    .song-thumb { width: 84px; height: 48px; border-radius: 6px; object-fit: cover; flex-shrink: 0; background: #000; }
+    .song-thumb {
+      width: 78px;
+      height: 46px;
+      border-radius: 8px;
+      object-fit: cover;
+      flex-shrink: 0;
+      background: #000;
+    }
     .song-info { flex: 1; min-width: 0; }
     .song-title {
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       font-weight: 600;
+      line-height: 1.28;
       display: -webkit-box;
       -webkit-line-clamp: 2;
       -webkit-box-orient: vertical;
       overflow: hidden;
       margin-bottom: 3px;
     }
-    .song-meta { font-size: 0.75rem; color: #94a3b8; }
-
-    .song-actions { display: flex; flex-direction: column; gap: 5px; flex-shrink: 0; }
+    .song-meta { font-size: 0.74rem; color: var(--muted); }
     .btn-add {
-      background: #2ed573;
-      color: #000;
+      background: var(--accent);
+      color: #052e16;
       border: none;
-      padding: 9px 14px;
-      border-radius: 8px;
-      font-weight: bold;
-      font-size: 0.85rem;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 0.82rem;
       cursor: pointer;
+      white-space: nowrap;
     }
-    .btn-add:active { transform: scale(0.96); }
+    .btn-add:active { transform: scale(0.95); }
 
     .q-actions { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
     .btn-q {
-      background: #334155;
+      background: var(--surface-2);
       color: #fff;
-      border: 1px solid #475569;
+      border: 1px solid var(--border);
       padding: 6px 8px;
-      border-radius: 6px;
-      font-size: 0.85rem;
+      border-radius: 8px;
+      font-size: 0.82rem;
       cursor: pointer;
     }
     .btn-q.prio {
-      background: #f59e0b;
-      color: #000;
-      border-color: #d97706;
-      font-weight: bold;
-      font-size: 0.8rem;
-      padding: 6px 9px;
+      background: rgba(245, 158, 11, 0.2);
+      color: var(--amber);
+      border-color: rgba(245, 158, 11, 0.5);
+      font-weight: 700;
+      font-size: 0.76rem;
     }
-    .btn-q.del { background: #7f1d1d; border-color: #ef4444; }
+    .btn-q.del {
+      background: rgba(239, 68, 68, 0.16);
+      border-color: rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+    }
 
-    /* Giao diện Playlist */
+    /* Playlist */
+    .pl-toolbar {
+      display: flex;
+      gap: 8px;
+      padding: 0 12px 8px;
+      flex-shrink: 0;
+    }
+    .pl-input {
+      flex: 1;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: #fff;
+      font-size: 0.88rem;
+      outline: none;
+    }
+    .pl-create-btn {
+      padding: 9px 14px;
+      border-radius: 10px;
+      border: none;
+      background: var(--accent);
+      color: #052e16;
+      font-weight: 800;
+      font-size: 0.84rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
     .pl-chips {
       display: flex;
       gap: 6px;
       overflow-x: auto;
-      padding-bottom: 10px;
-      margin-bottom: 8px;
-      border-bottom: 1px solid #1e293b;
+      padding: 0 12px 10px;
+      flex-shrink: 0;
     }
     .pl-chip {
       padding: 6px 12px;
-      border-radius: 20px;
-      border: 1px solid #475569;
-      background: #1e293b;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
       color: #cbd5e1;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       font-weight: 600;
       white-space: nowrap;
       cursor: pointer;
     }
     .pl-chip.active {
-      background: #ec4899;
+      background: var(--pink);
       color: #fff;
-      border-color: #ec4899;
-    }
-    .pl-toolbar {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-    .pl-input {
-      flex: 1;
-      padding: 8px 10px;
-      border-radius: 8px;
-      border: 1px solid #475569;
-      background: #1e293b;
-      color: #fff;
-      font-size: 0.88rem;
-    }
-    .pl-create-btn {
-      padding: 8px 12px;
-      border-radius: 8px;
-      border: none;
-      background: #0284c7;
-      color: #fff;
-      font-weight: bold;
-      font-size: 0.85rem;
-      cursor: pointer;
-      white-space: nowrap;
+      border-color: var(--pink);
     }
     .pl-list-modal {
       display: flex;
@@ -352,24 +557,92 @@
       width: 100%;
       padding: 10px 12px;
       border-radius: 10px;
-      border: 1px solid #475569;
-      background: #0f172a;
-      color: #f8fafc;
-      font-size: 0.92rem;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.9rem;
       font-weight: 600;
       cursor: pointer;
       display: flex;
       justify-content: space-between;
       align-items: center;
     }
-    .pl-option-btn:active { background: #1e293b; }
-    .pl-option-count { font-size: 0.78rem; color: #94a3b8; }
+    .pl-option-count { font-size: 0.78rem; color: var(--muted); }
 
+    /* ===== BOTTOM NAV BAR ===== */
+    .bottom-nav {
+      background: #0a0f0d;
+      border-top: 1px solid var(--border);
+      padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .nav-btn {
+      flex: 1;
+      background: none;
+      border: none;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      position: relative;
+      padding: 2px 0;
+    }
+    .nav-pill {
+      padding: 5px 18px;
+      border-radius: 999px;
+      font-size: 1.15rem;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      transition: background 0.15s ease;
+    }
+    .nav-badge {
+      position: absolute;
+      top: -2px;
+      right: 4px;
+      background: var(--accent);
+      color: #052e16;
+      font-size: 0.66rem;
+      font-weight: 800;
+      min-width: 16px;
+      height: 16px;
+      padding: 0 4px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .nav-badge.pink {
+      background: var(--pink);
+      color: #fff;
+    }
+    .nav-label {
+      font-size: 0.74rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .nav-btn.active {
+      color: #fff;
+    }
+    .nav-btn.active .nav-pill {
+      background: var(--accent-dark);
+      color: var(--accent);
+    }
+
+    /* ===== MODALS ===== */
     .modal-overlay {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(0,0,0,0.88);
+      background: rgba(0,0,0,0.85);
       z-index: 999;
       align-items: center;
       justify-content: center;
@@ -379,7 +652,7 @@
       background: #fff;
       color: #0f172a;
       padding: 22px;
-      border-radius: 14px;
+      border-radius: 16px;
       text-align: center;
       width: 100%;
       max-width: 320px;
@@ -388,20 +661,22 @@
     .btn-close-modal {
       width: 100%;
       padding: 10px;
-      background: #ef4444;
+      background: var(--danger);
       color: #fff;
       border: none;
-      border-radius: 8px;
-      font-weight: bold;
-      font-size: 0.95rem;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.94rem;
       cursor: pointer;
     }
-
+    #nowPlayingModal .preview-card {
+      max-width: 440px;
+    }
     .preview-card {
-      background: #1e293b;
-      color: #f8fafc;
-      border: 1px solid #475569;
-      border-radius: 16px;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 18px;
       overflow: hidden;
       width: 100%;
       max-width: 400px;
@@ -421,123 +696,174 @@
     }
     .preview-body { padding: 16px; }
     .preview-title {
-      font-size: 1.05rem;
+      font-size: 1rem;
       font-weight: 700;
-      line-height: 1.42;
+      line-height: 1.4;
       color: #fff;
       margin-bottom: 8px;
       word-break: break-word;
     }
     .preview-meta {
-      font-size: 0.85rem;
-      color: #38bdf8;
+      font-size: 0.82rem;
+      color: var(--accent);
       margin-bottom: 16px;
     }
     .preview-btns { display: flex; gap: 10px; }
     .btn-preview-cancel {
       flex: 1;
       padding: 11px;
-      background: #334155;
-      color: #f8fafc;
-      border: 1px solid #475569;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
       border-radius: 10px;
-      font-weight: bold;
-      font-size: 0.95rem;
+      font-weight: 700;
+      font-size: 0.92rem;
       cursor: pointer;
     }
     .btn-preview-add {
       flex: 1.5;
       padding: 11px;
-      background: #2ed573;
-      color: #000;
+      background: var(--accent);
+      color: #052e16;
       border: none;
       border-radius: 10px;
       font-weight: 800;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       cursor: pointer;
     }
-    .btn-preview-add:active, .btn-preview-cancel:active { transform: scale(0.97); }
+    .btn-preview-playlist {
+      flex: 1.6;
+      padding: 11px;
+      background: var(--pink);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 0.92rem;
+      cursor: pointer;
+    }
 
     .toast {
       position: fixed;
-      bottom: 20px;
+      bottom: 82px;
       left: 50%;
       transform: translateX(-50%);
-      background: #10b981;
-      color: #000;
-      padding: 10px 18px;
-      border-radius: 20px;
-      font-weight: bold;
-      font-size: 0.88rem;
+      background: var(--accent);
+      color: #052e16;
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.85rem;
       display: none;
       z-index: 1000;
       white-space: nowrap;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+      box-shadow: 0 4px 14px rgba(0,0,0,0.55);
     }
   </style>
 </head>
 <body>
 
+  <!-- Header -->
   <div class="header">
     <div class="header-left">
-      <div style="font-weight: bold; font-size: 1rem; white-space: nowrap;">🎤 REMOTE</div>
-      <div id="roomBadge" class="room-badge">🏠 Phòng: default</div>
+      <div class="room-title">Phòng <span id="roomCode" class="room-code">DEFAULT</span></div>
     </div>
-    <div id="roleBadge" class="role-badge role-guest">👤 Khách</div>
-  </div>
-
-  <div class="now-box" id="nowBox" title="Giữ tay để lưu vào playlist">🎵 Đang chờ bài hát...</div>
-
-  <div class="host-panel" id="hostPanel">
-    <div class="host-row">
-      <button class="btn-ctrl" onclick="sendControl('toggle_pause')">⏯ Dừng/Phát</button>
-      <button class="btn-ctrl" onclick="sendControl('replay')">🔁 Hát lại</button>
-      <button class="btn-ctrl" onclick="sendControl('skip')">⏭ Qua bài</button>
-      <button class="btn-ctrl btn-invite" onclick="openInviteModal()">📲 Mời</button>
-    </div>
-    <div class="vol-slider-row">
-      <span class="vol-icon" id="volIcon">🔊</span>
-      <input type="range" id="volSlider" class="vol-slider" min="0" max="100" step="5" value="85"
-             oninput="onVolumeSliderInput(this.value)"
-             onchange="onVolumeSliderChange(this.value)">
-      <div class="vol-text" id="volDisplay">85%</div>
+    <div class="header-right">
+      <div id="roleBadge" class="role-badge role-guest">👤 Khách</div>
+      <button id="inviteHeaderBtn" class="qr-icon-btn" onclick="openInviteModal()" title="Mời khách bằng mã QR">▦</button>
     </div>
   </div>
 
-  <div class="tabs">
-    <button class="tab-btn active" id="tabSearchBtn" onclick="switchTab('search')">🔍 Chọn Bài</button>
-    <button class="tab-btn" id="tabQueueBtn" onclick="switchTab('queue')">📋 Đã Chọn (<span id="qCount">0</span>)</button>
-    <button class="tab-btn" id="tabPlaylistBtn" onclick="switchTab('playlist')">❤️ Playlist (<span id="plCount">0</span>)</button>
-  </div>
-
-  <div class="search-tab-wrap" id="searchTab">
-    <div class="sticky-search-header">
-      <div class="search-bar">
-        <div class="input-wrap">
-          <input type="text" id="searchInput" class="search-input" placeholder="Nhập tên bài hát, ca sĩ..." oninput="toggleClearBtn()" onkeydown="if(event.key==='Enter') doSearch()">
-          <button id="clearBtn" class="clear-btn" onclick="clearSearch()">✕</button>
+  <!-- Main Content -->
+  <div class="main-area">
+    <!-- Now Playing Card (Always visible) -->
+    <div class="now-card" id="nowCard">
+      <div class="now-top">
+        <div class="now-thumb-wrap" onclick="openNowPlayingModal()" title="Bấm xem chi tiết">
+          <img id="nowThumb" class="now-thumb" src="" alt="">
+          <span id="nowThumbPlaceholder" class="now-thumb-placeholder">♪</span>
         </div>
-        <button id="voiceBtn" class="icon-btn" onclick="startVoiceSearch()">🎤</button>
-        <button class="icon-btn" onclick="doSearch()">Tìm</button>
+        <div class="now-meta-col" onclick="openNowPlayingModal()">
+          <div class="now-badges">
+            <span id="nowStatusBadge" class="now-status-badge idle">Đang chờ</span>
+            <span id="nowDuration" class="now-duration"></span>
+          </div>
+          <div id="nowTitle" class="now-title">Chưa có bài hát đang phát...</div>
+          <div id="nowChannel" class="now-channel"></div>
+        </div>
+        <button id="nowHeartBtn" class="btn-heart" onclick="onNowHeartClick(event)" title="Lưu vào Playlist" disabled>🤍</button>
+      </div>
+
+      <!-- Host controls inside card -->
+      <div class="host-controls-wrap" id="hostPanel">
+        <div class="host-btn-row">
+          <button id="pauseBtn" class="btn-ctrl" onclick="sendControl('toggle_pause')">⏸ Tạm dừng</button>
+          <button class="btn-ctrl" onclick="sendControl('skip')">⏭ Bài tiếp</button>
+          <button class="btn-ctrl" onclick="sendControl('replay')">↺ Hát lại</button>
+        </div>
+        <div class="vol-row">
+          <span class="vol-icon" id="volIcon">🔊</span>
+          <input type="range" id="volSlider" class="vol-slider" min="0" max="100" step="5" value="85"
+                 oninput="onVolumeSliderInput(this.value)"
+                 onchange="onVolumeSliderChange(this.value)">
+          <div class="vol-text" id="volDisplay">85%</div>
+        </div>
       </div>
     </div>
-    <div class="scrollable-list" id="searchResults"></div>
-  </div>
 
-  <div class="content" id="queueTab" style="display: none;">
-    <div id="queueList"></div>
-  </div>
-
-  <div class="content" id="playlistTab" style="display: none;">
-    <div class="pl-toolbar">
-      <input type="text" id="newPlaylistInput" class="pl-input" placeholder="Tên playlist mới..." onkeydown="if(event.key==='Enter') createPlaylistFromTab()">
-      <button class="pl-create-btn" onclick="createPlaylistFromTab()">+ Tạo</button>
+    <!-- Tab: Hàng chờ -->
+    <div class="tab-panel active" id="queueTab">
+      <div class="section-header">
+        <div class="section-title">Hàng chờ</div>
+        <span class="count-pill" id="qCountHeader">0</span>
+      </div>
+      <div class="scroll-body" id="queueList"></div>
     </div>
-    <div class="pl-chips" id="playlistChips"></div>
-    <div id="playlistSongs"></div>
+
+    <!-- Tab: Thêm bài -->
+    <div class="tab-panel" id="searchTab">
+      <div class="search-header">
+        <div class="search-bar">
+          <div class="input-wrap">
+            <input type="text" id="searchInput" class="search-input" placeholder="Tìm tên bài hát, ca sĩ..." oninput="toggleClearBtn()" onkeydown="if(event.key==='Enter') doSearch()">
+            <button id="clearBtn" class="clear-btn" onclick="clearSearch()">✕</button>
+          </div>
+          <button id="voiceBtn" class="icon-btn" onclick="startVoiceSearch()" title="Tìm bằng giọng nói">🎤</button>
+          <button class="icon-btn primary" onclick="doSearch()">Tìm</button>
+        </div>
+      </div>
+      <div class="scroll-body" id="searchResults"></div>
+    </div>
+
+    <!-- Tab: Playlist -->
+    <div class="tab-panel" id="playlistTab">
+      <div class="pl-toolbar">
+        <input type="text" id="newPlaylistInput" class="pl-input" placeholder="Tên playlist mới..." onkeydown="if(event.key==='Enter') createPlaylistFromTab()">
+        <button class="pl-create-btn" onclick="createPlaylistFromTab()">+ Tạo</button>
+      </div>
+      <div class="pl-chips" id="playlistChips"></div>
+      <div class="scroll-body" id="playlistSongs"></div>
+    </div>
   </div>
 
-  <div class="modal-overlay" id="inviteModal">
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" id="navQueueBtn" onclick="switchTab('queue')">
+      <span class="nav-pill">≡♪<span class="nav-badge" id="qCountBadge" style="display:none;">0</span></span>
+      <span class="nav-label">Hàng chờ</span>
+    </button>
+    <button class="nav-btn" id="navSearchBtn" onclick="switchTab('search')">
+      <span class="nav-pill">⊕</span>
+      <span class="nav-label">Thêm bài</span>
+    </button>
+    <button class="nav-btn" id="navPlaylistBtn" onclick="switchTab('playlist')">
+      <span class="nav-pill">♡<span class="nav-badge pink" id="plCountBadge" style="display:none;">0</span></span>
+      <span class="nav-label">Playlist</span>
+    </button>
+  </nav>
+
+  <!-- Modal mời khách -->
+  <div class="modal-overlay" id="inviteModal" onclick="if(event.target===this) closeInviteModal()">
     <div class="modal-card">
       <h3 style="margin-bottom: 6px;">📲 MỜI KHÁCH CHỌN BÀI</h3>
       <p style="font-size: 0.85rem; color: #475569;">Đưa mã QR này cho bạn bè quét để chọn bài hát</p>
@@ -547,6 +873,7 @@
     </div>
   </div>
 
+  <!-- Modal xem trước bài hát -->
   <div class="modal-overlay" id="previewModal" onclick="if(event.target===this) closePreviewModal()">
     <div class="preview-card">
       <img id="previewBanner" class="preview-banner" src="" alt="Ảnh nền bài hát">
@@ -555,20 +882,38 @@
         <div id="previewMeta" class="preview-meta"></div>
         <div class="preview-btns">
           <button class="btn-preview-cancel" onclick="closePreviewModal()">Đóng</button>
-          <button class="btn-preview-add" onclick="confirmPreviewAdd()">+ Chọn bài này</button>
+          <button id="previewAddBtn" class="btn-preview-add" onclick="confirmPreviewAdd()">+ Chọn bài này</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Cửa sổ chọn Playlist khi giữ tay vào bài đang phát -->
+  <!-- Modal chi tiết bài đang phát -->
+  <div class="modal-overlay" id="nowPlayingModal" onclick="if(event.target===this) closeNowPlayingModal()">
+    <div class="preview-card">
+      <img id="nowModalBanner" class="preview-banner" src="" alt="Ảnh bài đang hát">
+      <div class="preview-body">
+        <div style="margin-bottom:8px;">
+          <span id="nowModalStatus" class="now-status-badge">Đang phát</span>
+        </div>
+        <div id="nowModalTitle" class="preview-title"></div>
+        <div id="nowModalMeta" class="preview-meta"></div>
+        <div class="preview-btns">
+          <button class="btn-preview-cancel" onclick="closeNowPlayingModal()">Đóng</button>
+          <button class="btn-preview-playlist" onclick="openPlaylistFromNowModal()">❤️ Lưu Playlist</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal chọn Playlist -->
   <div class="modal-overlay" id="playlistModal" onclick="if(event.target===this) closePlaylistModal()">
     <div class="preview-card">
       <div class="preview-body">
-        <div style="font-size:0.8rem; color:#ec4899; font-weight:700; margin-bottom:4px;">❤️ LƯU VÀO PLAYLIST</div>
-        <div id="plModalSongTitle" class="preview-title" style="font-size:0.98rem; margin-bottom:10px;"></div>
+        <div style="font-size:0.78rem; color:#ec4899; font-weight:800; margin-bottom:4px;">❤️ LƯU VÀO PLAYLIST</div>
+        <div id="plModalSongTitle" class="preview-title" style="font-size:0.95rem; margin-bottom:10px;"></div>
         <div id="plModalOptions" class="pl-list-modal"></div>
-        <div class="pl-toolbar" style="margin-bottom:12px;">
+        <div class="pl-toolbar" style="padding:0; margin-bottom:12px;">
           <input type="text" id="plModalNewName" class="pl-input" placeholder="Hoặc tạo playlist mới..." onkeydown="if(event.key==='Enter') createAndSaveToPlaylist()">
           <button class="pl-create-btn" onclick="createAndSaveToPlaylist()">+ Lưu</button>
         </div>
@@ -587,7 +932,7 @@
     const roleParam = urlParams.get('role') || 'guest';
     const roomQuery = roomId ? `?room=${encodeURIComponent(roomId)}` : '';
 
-    document.getElementById('roomBadge').textContent = `🏠 Phòng: ${effectiveRoomLabel}`;
+    document.getElementById('roomCode').textContent = effectiveRoomLabel.toUpperCase();
 
     let deviceId = localStorage.getItem('karaoke_device_id');
     if (!deviceId) {
@@ -599,27 +944,31 @@
     let activeRecognition = null;
     let previewSongIndex = -1;
     let currentPlayingSong = null;
+    let currentIsPaused = false;
     let serverVolume = 85;
     let isDraggingVolume = false;
     let pendingPlaylistSong = null;
     let activePlaylistName = 'Yêu thích';
     const PLAYLIST_STORAGE_KEY = 'karaoke_playlists_v1';
     window._searchCache = [];
+    window._queueCache = [];
 
     function showToast(msg, isError = false) {
       const t = document.getElementById('toast');
       t.textContent = msg;
-      t.style.background = isError ? '#ef4444' : '#10b981';
-      t.style.color = isError ? '#fff' : '#000';
+      t.style.background = isError ? '#ef4444' : '#34d399';
+      t.style.color = isError ? '#fff' : '#052e16';
       t.style.display = 'block';
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => { t.style.display = 'none'; }, 2500);
+      window._toastTimer = setTimeout(() => { t.style.display = 'none'; }, 2400);
     }
 
     function updateVolumeUI(volume) {
       const v = Math.max(0, Math.min(100, Number(volume) || 0));
       document.getElementById('volDisplay').textContent = v + '%';
-      document.getElementById('volSlider').value = v;
+      const slider = document.getElementById('volSlider');
+      slider.value = v;
+      slider.style.background = `linear-gradient(to right, var(--accent) 0%, var(--accent) ${v}%, #26362f ${v}%, #26362f 100%)`;
       document.getElementById('volIcon').textContent = v === 0 ? '🔇' : (v < 40 ? '🔉' : '🔊');
     }
 
@@ -677,10 +1026,12 @@
     function updateRoleUI(volume) {
       const badge = document.getElementById('roleBadge');
       const hostPanel = document.getElementById('hostPanel');
+      const inviteBtn = document.getElementById('inviteHeaderBtn');
       if (isHost) {
         badge.textContent = "👑 Chủ phòng";
         badge.className = "role-badge role-host";
         hostPanel.style.display = 'flex';
+        inviteBtn.style.display = 'inline-flex';
         if (volume !== undefined) {
           serverVolume = volume;
           updateVolumeUI(volume);
@@ -689,16 +1040,19 @@
         badge.textContent = "👤 Khách";
         badge.className = "role-badge role-guest";
         hostPanel.style.display = 'none';
+        inviteBtn.style.display = 'none';
       }
     }
 
     function switchTab(tab) {
-      document.getElementById('searchTab').style.display = tab === 'search' ? 'flex' : 'none';
-      document.getElementById('queueTab').style.display = tab === 'queue' ? 'block' : 'none';
-      document.getElementById('playlistTab').style.display = tab === 'playlist' ? 'block' : 'none';
-      document.getElementById('tabSearchBtn').classList.toggle('active', tab === 'search');
-      document.getElementById('tabQueueBtn').classList.toggle('active', tab === 'queue');
-      document.getElementById('tabPlaylistBtn').classList.toggle('active', tab === 'playlist');
+      document.getElementById('queueTab').classList.toggle('active', tab === 'queue');
+      document.getElementById('searchTab').classList.toggle('active', tab === 'search');
+      document.getElementById('playlistTab').classList.toggle('active', tab === 'playlist');
+
+      document.getElementById('navQueueBtn').classList.toggle('active', tab === 'queue');
+      document.getElementById('navSearchBtn').classList.toggle('active', tab === 'search');
+      document.getElementById('navPlaylistBtn').classList.toggle('active', tab === 'playlist');
+
       if (tab === 'playlist') renderPlaylistsUI();
     }
 
@@ -790,7 +1144,7 @@
       recognition.onend = () => {
         clearTimeout(silenceTimer);
         btn.classList.remove('recording');
-        input.placeholder = "Nhập tên bài hát, ca sĩ...";
+        input.placeholder = "Tìm tên bài hát, ca sĩ...";
         activeRecognition = null;
         if (!hasTriggeredSearch && input.value.trim()) {
           hasTriggeredSearch = true;
@@ -801,7 +1155,7 @@
       recognition.onerror = (event) => {
         clearTimeout(silenceTimer);
         btn.classList.remove('recording');
-        input.placeholder = "Nhập tên bài hát, ca sĩ...";
+        input.placeholder = "Tìm tên bài hát, ca sĩ...";
         activeRecognition = null;
 
         if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
@@ -826,13 +1180,13 @@
       const q = document.getElementById('searchInput').value.trim();
       const box = document.getElementById('searchResults');
       box.scrollTop = 0;
-      box.innerHTML = '<p style="text-align:center; color:#94a3b8; padding:20px;">⏳ Đang tìm bài hát...</p>';
+      box.innerHTML = '<p style="text-align:center; color:#94a3b8; padding:24px;">⏳ Đang tìm bài hát...</p>';
       try {
         const res = await fetch(`/api/search?q=${encodeURIComponent(q)}`);
         const data = await res.json();
         renderSearchResults(data.results || []);
       } catch (e) {
-        box.innerHTML = '<p style="text-align:center; color:#ef4444; padding:20px;">Lỗi tìm kiếm bài hát!</p>';
+        box.innerHTML = '<p style="text-align:center; color:#ef4444; padding:24px;">Lỗi tìm kiếm bài hát!</p>';
       }
     }
 
@@ -840,7 +1194,7 @@
       window._searchCache = list || [];
       const box = document.getElementById('searchResults');
       if (!window._searchCache.length) {
-        box.innerHTML = '<p style="text-align:center; color:#94a3b8; padding:20px;">Không tìm thấy bài hát nào.</p>';
+        box.innerHTML = '<p style="text-align:center; color:#94a3b8; padding:24px;">Không tìm thấy bài hát nào.</p>';
         return;
       }
       box.innerHTML = window._searchCache.map((song, idx) => `
@@ -852,9 +1206,7 @@
               <div class="song-meta">${escapeHtml(song.channel || '')} ${song.duration ? '• ' + song.duration : ''}</div>
             </div>
           </div>
-          <div class="song-actions">
-            <button class="btn-add" onclick="addSongByIndex(${idx}, false)">+ Chọn</button>
-          </div>
+          <button class="btn-add" onclick="addSongByIndex(${idx}, false)">+ Chọn</button>
         </div>
       `).join('');
     }
@@ -874,6 +1226,7 @@
       if (song.channel) metaParts.push('📺 ' + song.channel);
       if (song.duration) metaParts.push('⏱ ' + song.duration);
       document.getElementById('previewMeta').textContent = metaParts.join('   •   ');
+      document.getElementById('previewAddBtn').style.display = 'block';
       document.getElementById('previewModal').style.display = 'flex';
     }
 
@@ -889,11 +1242,29 @@
       }
     }
 
+    function openQueuePreviewModal(idx) {
+      const song = window._queueCache[idx];
+      if (!song) return;
+      previewSongIndex = -1;
+      const bannerEl = document.getElementById('previewBanner');
+      bannerEl.src = `https://i.ytimg.com/vi/${song.id}/hqdefault.jpg`;
+      bannerEl.onerror = () => {
+        bannerEl.onerror = null;
+        bannerEl.src = `https://i.ytimg.com/vi/${song.id}/mqdefault.jpg`;
+      };
+      document.getElementById('previewTitle').textContent = song.title || '';
+      const metaParts = [];
+      if (song.channel) metaParts.push('📺 ' + song.channel);
+      if (song.duration) metaParts.push('⏱ ' + song.duration);
+      metaParts.push(song.is_host_song ? '👑 Chủ phòng chọn' : '👤 Khách chọn');
+      document.getElementById('previewMeta').textContent = metaParts.join('   •   ');
+      document.getElementById('previewAddBtn').style.display = 'none';
+      document.getElementById('previewModal').style.display = 'flex';
+    }
+
     function addSongByIndex(idx, priority) {
       const song = window._searchCache[idx];
-      if (song) {
-        addSong(song, priority);
-      }
+      if (song) addSong(song, priority);
     }
 
     async function addSong(song, priority) {
@@ -908,7 +1279,7 @@
           showToast(data.error || "Không thể thêm bài!", true);
           return;
         }
-        showToast("✅ Đã thêm vào danh sách chờ!");
+        showToast("✅ Đã thêm vào hàng chờ!");
         fetchState();
       } catch (e) {
         showToast("Lỗi kết nối!", true);
@@ -926,6 +1297,7 @@
         serverVolume = data.volume;
         if (!isDraggingVolume) updateVolumeUI(serverVolume);
       }
+      fetchState();
     }
 
     async function queueAction(action, index) {
@@ -935,24 +1307,38 @@
         body: JSON.stringify({ device_id: deviceId, action, index })
       });
       if (res.ok && action === 'top') {
-        showToast("⏫ Đã đưa bài lên đầu danh sách chờ!");
+        showToast("⏫ Đã đưa bài lên đầu hàng chờ!");
       }
       fetchState();
     }
 
     function renderQueue(queue) {
-      document.getElementById('qCount').textContent = queue.length;
+      const count = queue.length;
+      document.getElementById('qCountHeader').textContent = count;
+      const badge = document.getElementById('qCountBadge');
+      badge.textContent = count;
+      badge.style.display = count > 0 ? 'inline-flex' : 'none';
+
       const box = document.getElementById('queueList');
-      if (!queue.length) {
-        box.innerHTML = '<p style="text-align:center; color:#94a3b8; padding:20px;">Danh sách chờ đang trống.</p>';
+      if (!count) {
+        box.innerHTML = `
+          <div class="empty-card">
+            <div class="empty-icon">≡♪</div>
+            <div style="font-weight:700; color:#cbd5e1; margin-bottom:4px;">Hàng chờ đang trống</div>
+            <div style="font-size:0.82rem;">Bấm <b>Thêm bài</b> ở thanh dưới để chọn bài hát</div>
+          </div>`;
         return;
       }
-      box.innerHTML = queue.map((item, idx) => `
+      window._queueCache = queue || [];
+      box.innerHTML = window._queueCache.map((item, idx) => `
         <div class="song-item">
-          <div style="font-weight:bold; color:#38bdf8; width:22px; text-align:center;">#${idx + 1}</div>
-          <div class="song-info">
-            <div class="song-title">${escapeHtml(item.title)}</div>
-            <div class="song-meta">${item.is_host_song ? '👑 Chủ phòng chọn' : '👤 Khách chọn'}</div>
+          <div style="font-weight:800; color:var(--accent); width:20px; text-align:center; flex-shrink:0;">${idx + 1}</div>
+          <div class="song-clickable" onclick="openQueuePreviewModal(${idx})">
+            <img class="song-thumb" src="https://i.ytimg.com/vi/${item.id}/mqdefault.jpg" alt="">
+            <div class="song-info">
+              <div class="song-title">${escapeHtml(item.title)}</div>
+              <div class="song-meta">${item.is_host_song ? '👑 Chủ phòng chọn' : '👤 Khách chọn'}${item.duration ? ' • ' + item.duration : ''}</div>
+            </div>
           </div>
           ${isHost ? `
             <div class="q-actions">
@@ -965,7 +1351,103 @@
       `).join('');
     }
 
-    /* ===== QUẢN LÝ PLAYLIST (lưu trên thiết bị bằng localStorage) ===== */
+    /* ===== NOW PLAYING CARD & HEART ===== */
+    function isSongSavedInAnyPlaylist(songId) {
+      if (!songId) return false;
+      const data = loadPlaylists();
+      return Object.values(data).some(arr => Array.isArray(arr) && arr.some(s => s.id === songId));
+    }
+
+    function updateNowPlayingCard(song, isPaused) {
+      const thumbEl = document.getElementById('nowThumb');
+      const placeholderEl = document.getElementById('nowThumbPlaceholder');
+      const statusEl = document.getElementById('nowStatusBadge');
+      const durationEl = document.getElementById('nowDuration');
+      const titleEl = document.getElementById('nowTitle');
+      const channelEl = document.getElementById('nowChannel');
+      const heartBtn = document.getElementById('nowHeartBtn');
+      const pauseBtn = document.getElementById('pauseBtn');
+
+      if (song && song.id) {
+        if (thumbEl.getAttribute('data-id') !== song.id) {
+          thumbEl.setAttribute('data-id', song.id);
+          thumbEl.src = `https://i.ytimg.com/vi/${song.id}/mqdefault.jpg`;
+        }
+        thumbEl.style.display = 'block';
+        placeholderEl.style.display = 'none';
+
+        statusEl.textContent = isPaused ? 'Tạm dừng' : 'Đang phát';
+        statusEl.className = isPaused ? 'now-status-badge paused' : 'now-status-badge';
+        durationEl.textContent = song.duration || '';
+        titleEl.textContent = song.title || '';
+        channelEl.textContent = song.channel ? '🎤 ' + song.channel : '';
+
+        if (pauseBtn) {
+          pauseBtn.textContent = isPaused ? '▶ Tiếp tục' : '⏸ Tạm dừng';
+        }
+
+        const saved = isSongSavedInAnyPlaylist(song.id);
+        heartBtn.disabled = false;
+        heartBtn.textContent = saved ? '❤️' : '🤍';
+        heartBtn.classList.toggle('saved', saved);
+      } else {
+        thumbEl.style.display = 'none';
+        thumbEl.removeAttribute('data-id');
+        placeholderEl.style.display = 'block';
+        statusEl.textContent = 'Đang chờ';
+        statusEl.className = 'now-status-badge idle';
+        durationEl.textContent = '';
+        titleEl.textContent = 'Chưa có bài hát đang phát...';
+        channelEl.textContent = '';
+        if (pauseBtn) pauseBtn.textContent = '⏸ Tạm dừng';
+        heartBtn.disabled = true;
+        heartBtn.textContent = '🤍';
+        heartBtn.classList.remove('saved');
+      }
+    }
+
+    function onNowHeartClick(event) {
+      event.stopPropagation();
+      if (!currentPlayingSong || !currentPlayingSong.id) return;
+      openPlaylistModalForSong(currentPlayingSong);
+    }
+
+    function openNowPlayingModal() {
+      if (!currentPlayingSong || !currentPlayingSong.id) {
+        showToast("Chưa có bài hát nào đang phát!", true);
+        return;
+      }
+      const bannerEl = document.getElementById('nowModalBanner');
+      bannerEl.src = `https://i.ytimg.com/vi/${currentPlayingSong.id}/hqdefault.jpg`;
+      bannerEl.onerror = () => {
+        bannerEl.onerror = null;
+        bannerEl.src = `https://i.ytimg.com/vi/${currentPlayingSong.id}/mqdefault.jpg`;
+      };
+      const statusEl = document.getElementById('nowModalStatus');
+      statusEl.textContent = currentIsPaused ? 'Tạm dừng' : 'Đang phát';
+      statusEl.className = currentIsPaused ? 'now-status-badge paused' : 'now-status-badge';
+
+      document.getElementById('nowModalTitle').textContent = currentPlayingSong.title || '';
+      const metaParts = [];
+      if (currentPlayingSong.channel) metaParts.push('📺 ' + currentPlayingSong.channel);
+      if (currentPlayingSong.duration) metaParts.push('⏱ ' + currentPlayingSong.duration);
+      const metaEl = document.getElementById('nowModalMeta');
+      metaEl.textContent = metaParts.join('   •   ');
+      metaEl.style.display = metaParts.length ? 'block' : 'none';
+
+      document.getElementById('nowPlayingModal').style.display = 'flex';
+    }
+
+    function closeNowPlayingModal() {
+      document.getElementById('nowPlayingModal').style.display = 'none';
+    }
+
+    function openPlaylistFromNowModal() {
+      closeNowPlayingModal();
+      openPlaylistModalForSong(currentPlayingSong);
+    }
+
+    /* ===== PLAYLIST (localStorage) ===== */
     function loadPlaylists() {
       try {
         const raw = localStorage.getItem(PLAYLIST_STORAGE_KEY);
@@ -980,11 +1462,14 @@
     function savePlaylists(data) {
       localStorage.setItem(PLAYLIST_STORAGE_KEY, JSON.stringify(data));
       updatePlaylistBadge(data);
+      updateNowPlayingCard(currentPlayingSong, currentIsPaused);
     }
 
     function updatePlaylistBadge(data = loadPlaylists()) {
       const total = Object.values(data).reduce((sum, arr) => sum + (Array.isArray(arr) ? arr.length : 0), 0);
-      document.getElementById('plCount').textContent = total;
+      const badge = document.getElementById('plCountBadge');
+      badge.textContent = total;
+      badge.style.display = total > 0 ? 'inline-flex' : 'none';
     }
 
     function openPlaylistModalForSong(song) {
@@ -1110,7 +1595,12 @@
       const songs = data[activePlaylistName] || [];
       const listEl = document.getElementById('playlistSongs');
       if (!songs.length) {
-        listEl.innerHTML = '<p style="text-align:center; color:#94a3b8; padding:24px 12px;">Chưa có bài hát nào.<br><span style="font-size:0.82rem;">Giữ tay vào bài đang hát ở phía trên để lưu vào playlist này!</span></p>';
+        listEl.innerHTML = `
+          <div class="empty-card">
+            <div class="empty-icon">🤍</div>
+            <div style="font-weight:700; color:#cbd5e1; margin-bottom:4px;">Chưa có bài hát nào</div>
+            <div style="font-size:0.82rem;">Bấm nút trái tim trên thẻ bài đang phát để lưu vào đây</div>
+          </div>`;
         return;
       }
 
@@ -1128,40 +1618,6 @@
         </div>
       `).join('');
     }
-
-    /* ===== GIỮ TAY (LONG-PRESS) VÀO #nowBox ===== */
-    (function setupNowBoxLongPress() {
-      const nowEl = document.getElementById('nowBox');
-      let pressTimer = null;
-
-      const startHold = () => {
-        if (!currentPlayingSong) return;
-        nowEl.classList.add('holding');
-        clearTimeout(pressTimer);
-        pressTimer = setTimeout(() => {
-          nowEl.classList.remove('holding');
-          if (navigator.vibrate) navigator.vibrate(35);
-          openPlaylistModalForSong(currentPlayingSong);
-        }, 500);
-      };
-
-      const cancelHold = () => {
-        nowEl.classList.remove('holding');
-        clearTimeout(pressTimer);
-      };
-
-      nowEl.addEventListener('touchstart', startHold, { passive: true });
-      nowEl.addEventListener('touchend', cancelHold);
-      nowEl.addEventListener('touchmove', cancelHold);
-      nowEl.addEventListener('touchcancel', cancelHold);
-
-      nowEl.addEventListener('mousedown', startHold);
-      nowEl.addEventListener('mouseup', cancelHold);
-      nowEl.addEventListener('mouseleave', cancelHold);
-      nowEl.addEventListener('contextmenu', (e) => {
-        if (currentPlayingSong) e.preventDefault();
-      });
-    })();
 
     function openInviteModal() {
       const modal = document.getElementById('inviteModal');
@@ -1189,13 +1645,10 @@
       try {
         const res = await fetch(`/api/state${roomQuery}`);
         const state = await res.json();
-        const nowEl = document.getElementById('nowBox');
         currentPlayingSong = state.current || null;
-        if (state.current) {
-          nowEl.textContent = (state.is_paused ? "⏸ Tạm dừng: " : "▶ Đang hát: ") + state.current.title;
-        } else {
-          nowEl.textContent = "🎵 Đang chờ bài hát...";
-        }
+        currentIsPaused = Boolean(state.is_paused);
+        updateNowPlayingCard(currentPlayingSong, currentIsPaused);
+
         serverVolume = state.volume;
         if (!isDraggingVolume) {
           updateVolumeUI(state.volume);
